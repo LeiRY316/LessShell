@@ -1,0 +1,3 @@
+ssh ll@power: Permission denied (publickey,password).
+scp: ll@less:/etc/passwd: Permission denied
+root@localhost: Permission denied (publickey).

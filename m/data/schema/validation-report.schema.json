@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/validation-report.schema.json",
+  "title": "M batch validation report",
+  "type": "object",
+  "required": [
+    "batch_id",
+    "valid",
+    "errors",
+    "warnings",
+    "stats",
+    "recommendation"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "batch_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["line", "code", "message"],
+        "additionalProperties": false,
+        "properties": {
+          "line": {
+            "type": ["integer", "null"],
+            "minimum": 1
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["line", "code", "message"],
+        "additionalProperties": false,
+        "properties": {
+          "line": {
+            "type": ["integer", "null"],
+            "minimum": 1
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "required": [
+        "records",
+        "spans",
+        "positive_records",
+        "negative_records",
+        "unresolved_records",
+        "duplicate_texts",
+        "suspicious_values"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "records": {"type": "integer", "minimum": 0},
+        "spans": {"type": "integer", "minimum": 0},
+        "positive_records": {"type": "integer", "minimum": 0},
+        "negative_records": {"type": "integer", "minimum": 0},
+        "unresolved_records": {"type": "integer", "minimum": 0},
+        "duplicate_texts": {"type": "integer", "minimum": 0},
+        "suspicious_values": {"type": "integer", "minimum": 0},
+        "template_families": {"type": "integer", "minimum": 0},
+        "max_template_family_ratio": {"type": "number", "minimum": 0, "maximum": 1},
+        "prior_template_overlap_ratio": {"type": "number", "minimum": 0, "maximum": 1},
+        "languages": {"type": "integer", "minimum": 0},
+        "language_counts": {
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        },
+        "scenarios": {"type": "integer", "minimum": 0},
+        "styles": {"type": "integer", "minimum": 0},
+        "value_classes": {"type": "integer", "minimum": 0},
+        "duplicate_values": {"type": "integer", "minimum": 0},
+        "near_duplicate_pairs": {"type": "integer", "minimum": 0},
+        "provenance_complete": {"type": "boolean"}
+      }
+    },
+    "recommendation": {
+      "type": "string",
+      "enum": ["accept", "revise", "reject"]
+    },
+    "validated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "validator": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

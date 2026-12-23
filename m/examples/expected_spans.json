@@ -1,0 +1,7 @@
+{
+  "segment_id": "demo-01",
+  "spans": [
+    {"id": 1, "start": 2, "end": 4, "kind": "cred_trigger"},
+    {"id": 2, "start": 7, "end": 13, "kind": "cred_value", "trigger_id": 1}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "getent_hosts",
+  "cmd": "getent hosts",
+  "tool": "getent",
+  "version": "getent (Debian GLIBC 2.43-4) 2.43",
+  "exit": 0,
+  "date": "2026-11-21T13:57:42",
+  "bytes": 100,
+  "note": "[mutated stress 批，2026-11-23T12:08:24]"
+}

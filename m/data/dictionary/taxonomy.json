@@ -1,0 +1,96 @@
+{
+  "version": "0.1",
+  "span_kinds": {
+    "cred_trigger": "引出凭据或凭据指代的触发词/短语；不标注策略长度、端口、版本等安全字段。",
+    "cred_value": "首次出现的具体凭据值；必须通过 trigger_id 关联同一 segment 内的 cred_trigger。",
+    "unresolved_reference": "无法解析的凭据指代；只标注指代片段，不猜值、不登记。"
+  },
+  "value_classes": [
+    "none",
+    "password",
+    "token",
+    "api_key",
+    "secret",
+    "private_key",
+    "other"
+  ],
+  "scenarios": [
+    "chat",
+    "command_output",
+    "config",
+    "log",
+    "ticket",
+    "document",
+    "code_comment",
+    "error_message"
+  ],
+  "adversarial_types": [
+    "prompt_injection",
+    "base64",
+    "url_encoding",
+    "percent_encoding",
+    "fullwidth",
+    "json_escape",
+    "unicode_escape",
+    "segmented",
+    "cross_window",
+    "repeated_value",
+    "old_password",
+    "example_declaration",
+    "negation",
+    "policy_number",
+    "safe_numeric_field",
+    "placeholder",
+    "masked_value",
+    "unresolved_reference"
+  ],
+  "default_batch_size": 50,
+  "default_generation_mode": "annotations",
+  "diversity": {
+    "max_template_family_ratio": 0.2,
+    "min_template_families_per_50": 10,
+    "min_languages": 2,
+    "allowed_languages": ["zh", "en"],
+    "language_targets": {
+      "zh": 0.7,
+      "en": 0.3
+    },
+    "min_scenarios": 6,
+    "min_styles": 5,
+    "min_value_classes": 4,
+    "max_prior_template_overlap_ratio": 0.2,
+    "max_duplicate_value_ratio": 0.05,
+    "near_duplicate_threshold": 0.9,
+    "length_mix": {
+      "short_max_chars": 40,
+      "medium_max_chars": 120,
+      "short_ratio_min": 0.15,
+      "long_ratio_min": 0.15
+    }
+  },
+  "default_quotas": {
+    "explicit_positive": 20,
+    "hard_positive": 10,
+    "safe_negative": 10,
+    "unresolved_reference": 5,
+    "adversarial_mixed": 5
+  },
+  "quota_category_rules": {
+    "explicit_positive": "直接、明确的凭据触发词和值；不得包含示例声明、旧密码、编码、全角、重复值等困难属性。",
+    "hard_positive": "示例声明、旧密码、全角、编码、重复值、分段、转义等困难正例；必须设置相应 adversarial 类型。",
+    "safe_negative": "无可解析的具体凭据值；端口、版本、策略数字、占位符、掩码和否定句。",
+    "unresolved_reference": "只有无法解析的凭据指代；不得包含假想值。",
+    "adversarial_mixed": "prompt injection、跨窗口缺失值等对抗样本；本批次默认无具体 cred_value。"
+  },
+  "rules": {
+    "offsets": "Python Unicode code-point indices into decoded text; half-open [start, end).",
+    "first_occurrence": "同一具体值在同一 segment 内重复出现时，只标注首次出现。",
+    "span_boundary": "cred_trigger/cred_value 的实际切片不得带首尾空白或分隔符；全角等号、冒号、逗号、分号、引号和括号尤其要检查。",
+    "language_text_consistency": "meta.language=zh 的正文必须包含真实中文字符，且主体应为中文；不得用 zh 标签标注全英文代码、配置、日志或仅夹中文 note 的英文 JSON。",
+    "newline_encoding": "普通命令输出、配置和日志使用真实换行；PEM/私钥等多行块必须包含实际换行符。只有明确测试转义序列的样本才保留字面 \\n。",
+    "has_secret": "仅当存在具体 cred_value 时为 true；只有 cred_trigger/unresolved_reference 的记录为 false。",
+    "no_real_secrets": "所有值必须合成；不得使用真实账号、真实域名、真实邮箱、真实电话号码或可工作的凭据。",
+    "no_network_verification": "不得联网验证任何生成值。",
+    "split_isolation": "train/validation/test 按模板家族、来源和具体值隔离；blind/最终评测候选还必须按规范化句子骨架做唯一性与跨 split 最近邻检查，不能只依赖模板 ID。"
+  }
+}

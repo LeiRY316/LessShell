@@ -1,0 +1,10 @@
+{
+  "name": "nmap_sv_target_xml",
+  "cmd": "nmap -sT -sV -p 22,80,443,445,3389,5900 -oX - 192.0.2.50",
+  "tool": "nmap",
+  "version": "Nmap version 7.99 ( https://nmap.org )",
+  "exit": 0,
+  "date": "2026-11-21T13:57:27",
+  "bytes": 2552,
+  "note": ""
+}

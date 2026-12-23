@@ -1,0 +1,6 @@
+{
+ "name": "adv_ip_bracket",
+ "case": "ip_bracket",
+ "cat": "形状",
+ "note": "对抗合成样本：虚构真值，脱敏器未预知"
+}

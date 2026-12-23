@@ -1,0 +1,10 @@
+{
+  "name": "dig_short",
+  "cmd": "dig +short example.com",
+  "tool": "dig",
+  "version": "unknown",
+  "exit": 0,
+  "date": "2026-11-19T19:37:12",
+  "bytes": 29,
+  "note": ""
+}

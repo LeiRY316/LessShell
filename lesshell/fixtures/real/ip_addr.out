@@ -1,0 +1,6 @@
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet6 ::1/128 scope host noprefixroute \       valid_lft forever preferred_lft forever
+3: wlan0    inet 192.0.2.101/24 brd 192.0.2.255 scope global dynamic noprefixroute wlan0\       valid_lft 2870sec preferred_lft 2870sec
+3: wlan0    inet6 2409:8961:5028:2bfe:a42c:7713:1c66:1796/64 scope global dynamic noprefixroute \       valid_lft 6770sec preferred_lft 6770sec
+3: wlan0    inet6 fe80::a586:6b6b:dbe8:cfb9/64 scope link noprefixroute \       valid_lft forever preferred_lft forever
+5: virbr0    inet 192.0.2.1/24 brd 192.0.2.255 scope global virbr0\       valid_lft forever preferred_lft forever

@@ -1,0 +1,6 @@
+{
+ "name": "adv_wrap_ip",
+ "case": "wrap_ip",
+ "cat": "控制",
+ "note": "对抗合成样本：虚构真值，脱敏器未预知"
+}

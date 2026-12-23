@@ -1,0 +1,10 @@
+{
+  "name": "dig_gateway",
+  "cmd": "dig +short example.com @192.0.2.1",
+  "tool": "dig",
+  "version": "unknown",
+  "exit": 9,
+  "date": "2026-11-21T13:57:42",
+  "bytes": 196,
+  "note": ""
+}

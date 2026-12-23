@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lesshell"
+version = "0.2.0"
+description = "Less Shell：B 只见符号与投影，A 持真值执行"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+lesshell = "lesshell.cli:main"
+
+[tool.setuptools]
+packages = ["lesshell", "lesshell.tests", "lesshell.experiments"]
+
+[tool.setuptools.package-data]
+lesshell = [
+  "formats.yaml",
+  "hosts.yaml",
+  "upstreams.toml",
+  "gateway_ui.html",
+  "fake_target/*",
+  "fixtures/*",
+  "fixtures/*/*",
+]

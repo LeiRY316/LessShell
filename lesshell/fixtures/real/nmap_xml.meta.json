@@ -1,0 +1,10 @@
+{
+  "name": "nmap_xml",
+  "cmd": "nmap -sT -sV -p 1-2000 -oX - 127.0.0.1",
+  "tool": "nmap",
+  "version": "Nmap version 7.993 ( https://nmap.org )",
+  "exit": 0,
+  "date": "2026-11-19T19:37:12",
+  "bytes": 1827,
+  "note": ""
+}

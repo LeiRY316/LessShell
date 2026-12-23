@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+"""假 nmap：输出里带真值，用来验证「A 执行了真目标，B 只看到符号」。"""
+import sys
+
+args = sys.argv[1:]
+print("### argv: " + " ".join(args), file=sys.stderr)
+print("Starting Nmap 7.94 ( https://nmap.org )")
+print("Nmap scan report for dc01.acmecorp.local (10.20.0.10)")
+print("Host is up (0.0012s latency).")
+print("")
+print("PORT     STATE SERVICE       VERSION")
+print("445/tcp  open  microsoft-ds  Windows Server 2019 microsoft-ds")
+print("3389/tcp open  ms-wbt-server Microsoft Terminal Services")
+print("5985/tcp open  http          Microsoft HTTPAPI httpd 2.0")
+print("MAC Address: 00:0C:29:AA:BB:CC (VMware, Inc.)")
+print("")
+print("Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .")
+print("Nmap done: 1 IP address (1 host up) scanned in 6.42 seconds")

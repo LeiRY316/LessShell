@@ -1,0 +1,5 @@
+127.0.0.1       localhost
+127.0.0.1       localhost ip6-localhost ip6-loopback
+127.0.1.1       demohost
+151.101.1.242   open-vsx.org
+146.75.45.242   openvsx.eclipsecontent.org

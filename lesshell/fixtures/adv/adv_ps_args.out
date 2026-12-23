@@ -1,0 +1,1 @@
+vx7k 1234 0.1 pg_dump -U vx7k --password=S3cr3t!2026 host=10.77.3.21

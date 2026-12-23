@@ -1,0 +1,6 @@
+{
+ "name": "adv_tab_row",
+ "case": "tab_row",
+ "cat": "控制",
+ "note": "对抗合成样本：虚构真值，脱敏器未预知"
+}

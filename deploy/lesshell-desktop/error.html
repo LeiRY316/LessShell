@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <title>Less Shell · 启动本地网关</title>
+  <style>
+    :root { color-scheme: dark; --ink:#e9f3f4; --muted:#93aeb6; --teal:#57cec4; --panel:#15313a; --line:#294751; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body { display:grid; place-items:center; min-height:100vh; padding:28px; color:var(--ink); background:radial-gradient(circle at 50% 0%,#1b3d47,#0d2028 58%); font:14px/1.65 system-ui,-apple-system,"Segoe UI","Noto Sans SC",sans-serif; }
+    main { width:min(620px,100%); padding:34px; border:1px solid var(--line); border-radius:22px; background:linear-gradient(145deg,rgba(28,59,69,.96),rgba(16,39,47,.98)); box-shadow:0 28px 80px rgba(0,0,0,.28); text-align:center; }
+    .mark { display:grid; place-items:center; width:58px; height:58px; margin:0 auto 20px; border-radius:18px; color:#0b2c2e; background:linear-gradient(135deg,#a4eee6,#3dc4ba); font-weight:850; letter-spacing:-.04em; }
+    .eyebrow { margin:0 0 7px; color:var(--teal); font-size:10px; font-weight:800; letter-spacing:.16em; }
+    h1 { margin:0; font-size:25px; letter-spacing:-.02em; }
+    .lead { margin:10px auto 20px; max-width:470px; color:var(--muted); }
+    .diagnostic { margin:0 0 22px; padding:13px 15px; overflow:auto; border:1px solid #3b3331; border-radius:12px; color:#f0c2b8; background:rgba(120,50,42,.16); font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; text-align:left; white-space:pre-wrap; word-break:break-word; }
+    .hint { margin:20px 0 0; color:#76929b; font-size:11px; }
+    .actions { display:flex; flex-wrap:wrap; justify-content:center; gap:9px; }
+    button { min-height:42px; padding:0 18px; border:0; border-radius:11px; color:#082b2d; background:var(--teal); font:650 13px system-ui,sans-serif; cursor:pointer; }
+    button:hover:not(:disabled) { background:#79ddd5; }
+    button.secondary { border:1px solid #34535d; color:#b9d0d6; background:transparent; }
+    button.secondary:hover:not(:disabled) { background:rgba(255,255,255,.06); }
+    button:disabled { cursor:wait; opacity:.55; }
+    @media (max-width:520px) { main { padding:26px 20px; } h1 { font-size:21px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark">LS</div>
+    <p class="eyebrow">LOCAL GATEWAY</p>
+    <h1>本地网关尚未启动</h1>
+    <p class="lead">为遵守默认停用规则，桌面壳不会自动启用网关。确认配置后，由你显式启动；关闭工作台也不会停止已启动的网关。</p>
+    <pre class="diagnostic" id="diagnostic">正在读取诊断信息…</pre>
+    <div class="actions">
+      <button id="start" type="button">启动网关</button>
+      <button id="settings" class="secondary" type="button">模型设置</button>
+      <button id="retry" class="secondary" type="button">重新连接</button>
+    </div>
+    <p class="hint">启动只使用 local / offline 配置，不会启用云端回退。日志位于 ~/.local/share/lesshell-desktop/gateway.log。</p>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const consoleUrl = params.get("console") || "http://127.0.0.1:8800";
+    const diagnostic = document.getElementById("diagnostic");
+    const startButton = document.getElementById("start");
+    const settingsButton = document.getElementById("settings");
+    const retryButton = document.getElementById("retry");
+    diagnostic.textContent = params.get("reason") || "网关默认停用";
+    retryButton.addEventListener("click", () => { location.href = consoleUrl; });
+    settingsButton.addEventListener("click", () => {
+      if (window.lesshellDesktop && typeof window.lesshellDesktop.openModels === "function") {
+        window.lesshellDesktop.openModels();
+      } else {
+        diagnostic.textContent = "桌面桥接不可用，请从菜单打开模型设置。";
+      }
+    });
+    startButton.addEventListener("click", async () => {
+      if (!window.lesshellDesktop || typeof window.lesshellDesktop.startGateway !== "function") {
+        diagnostic.textContent = "桌面桥接不可用，无法显式启动网关。";
+        return;
+      }
+      startButton.disabled = true;
+      settingsButton.disabled = true;
+      retryButton.disabled = true;
+      startButton.textContent = "正在启动…";
+      diagnostic.textContent = "正在验证本机配置并启动独立网关进程…";
+      try {
+        await window.lesshellDesktop.startGateway();
+        diagnostic.textContent = "网关已启动，正在打开控制台…";
+        location.href = consoleUrl;
+      } catch (error) {
+        diagnostic.textContent = error.message || String(error);
+        startButton.disabled = false;
+        settingsButton.disabled = false;
+        retryButton.disabled = false;
+        startButton.textContent = "重试启动";
+      }
+    });
+  </script>
+</body>
+</html>

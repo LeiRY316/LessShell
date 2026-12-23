@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/diversity-plan.schema.json",
+  "title": "M batch diversity plan",
+  "type": "object",
+  "required": ["batch_id", "prior_batches", "template_families"],
+  "additionalProperties": false,
+  "properties": {
+    "batch_id": {"type": "string", "minLength": 1},
+    "prior_batches": {"type": "array", "items": {"type": "string"}},
+    "template_families": {
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 25,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "skeleton",
+          "scenario",
+          "style",
+          "language",
+          "value_class",
+          "adversarial",
+          "quota_category",
+          "slots"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "skeleton": {"type": "string", "minLength": 1},
+          "scenario": {"type": "string", "minLength": 1},
+          "style": {"type": "string", "minLength": 1},
+          "language": {"type": "string", "enum": ["zh", "en"]},
+          "value_class": {
+            "type": "string",
+            "enum": ["none", "password", "token", "api_key", "secret", "private_key", "other"]
+          },
+          "adversarial": {"type": "array", "items": {"type": "string"}},
+          "quota_category": {
+            "type": "string",
+            "enum": ["explicit_positive", "hard_positive", "safe_negative", "unresolved_reference", "adversarial_mixed"]
+          },
+          "slots": {"type": "integer", "minimum": 1},
+          "avoid_prior_rows": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

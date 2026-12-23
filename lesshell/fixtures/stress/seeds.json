@@ -1,0 +1,26 @@
+[
+  {
+    "kind": "host",
+    "value": "system"
+  },
+  {
+    "kind": "user",
+    "value": "ab"
+  },
+  {
+    "kind": "ip",
+    "value": "192.0.2.44"
+  },
+  {
+    "kind": "ip",
+    "value": "fe80::5054:ff:fe46:cae3"
+  },
+  {
+    "kind": "mac",
+    "value": "52:54:00:46:ca:e3"
+  },
+  {
+    "kind": "mac",
+    "value": "ff:ff:ff:ff:ff:ff"
+  }
+]

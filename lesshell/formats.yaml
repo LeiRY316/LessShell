@@ -1,0 +1,21 @@
+# formats.yaml —— 确定性快车道（T6 轻量版 · 方案二设计书 §8 的数据面）
+#
+# 原则：
+#   1. 改这张表不改代码；改完的验收 = 回归数字不降 + 本表的判据测试全绿
+#   2. 每条 structured_flags 都必须真实验证过（journalctl -o json 实测 150→0，
+#      ip -j -o 为 iproute2 实有旗标）——不写没验证的旗标
+#   3. 列语义 = 表格位置事实；M 只吃这层之后的真残料
+#   4. exclude 是策略位（系统词/噪音词），动它 = 动政策，进审计
+#
+# 本文件用受限 YAML 子集（pipeline._load_formats_strict 校验，
+# 仓库零依赖原则——不引 PyYAML，schema 固定，非法结构当场报错）
+
+structured_flags:
+  journalctl: ["-o", "json"]
+  ip: ["-j", "-o"]
+
+column_semantics:
+  passwd: {sep: ":", columns: {1: user}, exclude: [], path_hints: ["/etc/passwd", "/passwd"], tools: []}
+  last: {sep: " ", columns: {1: user}, exclude: ["reboot", "shutdown", "wtmp", "login"], path_hints: [], tools: [last]}
+  ps: {sep: " ", columns: {1: user}, exclude: ["root", "reboot"], path_hints: [], tools: [ps]}
+  who: {sep: " ", columns: {1: user}, exclude: [], path_hints: [], tools: [who]}

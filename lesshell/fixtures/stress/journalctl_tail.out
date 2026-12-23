@@ -1,0 +1,300 @@
+11月 21 13:47:35 system systemd[1519]: Starting ssh-agent.socket - OpenSSH Agent socket...
+11月 21 13:47:35 system systemd[1519]: Listening on systemd-ask-password.socket - Query the User Interactively for a Password.
+11月 21 13:47:35 system systemd[1519]: Listening on systemd-journalctl.socket - Journal Log Access Socket.
+11月 21 13:47:35 system systemd[1519]: Listening on dbus.socket - D-Bus User Message Bus Socket.
+11月 21 13:47:35 system systemd[1519]: Listening on gpg-agent.socket - GnuPG cryptographic agent and passphrase cache.
+11月 21 13:47:35 system systemd[1519]: Listening on ssh-agent.socket - OpenSSH Agent socket.
+11月 21 13:47:35 system systemd[1519]: Starting gcr-ssh-agent.socket - GCR ssh-agent wrapper...
+11月 21 13:47:35 system systemd[1519]: Listening on gcr-ssh-agent.socket - GCR ssh-agent wrapper.
+11月 21 13:47:35 system systemd[1519]: Starting gpg-agent-ssh.socket - GnuPG cryptographic agent (ssh-agent emulation)...
+11月 21 13:47:35 system systemd[1519]: Listening on gpg-agent-ssh.socket - GnuPG cryptographic agent (ssh-agent emulation).
+11月 21 13:47:35 system systemd[1519]: Reached target sockets.target - Sockets.
+11月 21 13:47:35 system systemd[1519]: Reached target basic.target - Basic System.
+11月 21 13:47:35 system systemd[1]: Started user@1000.service - User Manager for UID 1000.
+11月 21 13:47:35 system systemd[1]: Started session-19.scope - Session 19 of User ab.
+11月 21 13:47:35 system systemd[1519]: Starting dbus.service - D-Bus User Message Bus...
+11月 21 13:47:35 system systemd[1519]: Started pipewire.service - PipeWire Multimedia Service.
+11月 21 13:47:35 system dbus-daemon[1541]: [session uid=1000 pid=1541 pidfd=5] AppArmor D-Bus mediation is enabled
+11月 21 13:47:35 system systemd[1519]: Started dbus.service - D-Bus User Message Bus.
+11月 21 13:47:35 system systemd[1519]: Started mpris-proxy.service - Bluetooth mpris proxy.
+11月 21 13:47:35 system systemd[1519]: Started wireplumber.service - Multimedia Service Session Manager.
+11月 21 13:47:35 system systemd[1519]: Started filter-chain.service - PipeWire filter chain daemon.
+11月 21 13:47:35 system systemd[1519]: Started pipewire-pulse.service - PipeWire PulseAudio.
+11月 21 13:47:35 system systemd[1519]: Reached target default.target - Main User Target.
+11月 21 13:47:35 system systemd[1519]: Startup finished in 240ms.
+11月 21 13:47:35 system sshd-session[1543]: Received disconnect from 192.0.2.1 port 40478:11: disconnected by user
+11月 21 13:47:35 system sshd-session[1543]: Disconnected from user ab 192.0.2.1 port 40478
+11月 21 13:47:35 system sshd-session[1492]: pam_unix(sshd:session): session closed for user ab
+11月 21 13:47:35 system systemd[1]: session-19.scope: Deactivated successfully.
+11月 21 13:47:35 system systemd-logind[556]: Session 19 logged out. Waiting for processes to exit.
+11月 21 13:47:35 system systemd-logind[556]: Removed session 19.
+11月 21 13:47:35 system wireplumber[1547]: wp-device: SPA handle 'api.libcamera.enum.manager' could not be loaded; is it installed?
+11月 21 13:47:35 system wireplumber[1547]: s-monitors-libcamera: PipeWire's libcamera SPA plugin is missing or broken. Some camera types may not be supported.
+11月 21 13:47:45 system systemd[1]: Stopping user@1000.service - User Manager for UID 1000...
+11月 21 13:47:45 system systemd[1519]: Activating special unit exit.target...
+11月 21 13:47:45 system systemd[1519]: Stopped target default.target - Main User Target.
+11月 21 13:47:45 system systemd[1519]: Stopping filter-chain.service - PipeWire filter chain daemon...
+11月 21 13:47:45 system systemd[1519]: Stopping mpris-proxy.service - Bluetooth mpris proxy...
+11月 21 13:47:45 system systemd[1519]: Stopping pipewire-pulse.service - PipeWire PulseAudio...
+11月 21 13:47:45 system systemd[1519]: Stopped filter-chain.service - PipeWire filter chain daemon.
+11月 21 13:47:45 system systemd[1519]: Stopped pipewire-pulse.service - PipeWire PulseAudio.
+11月 21 13:47:45 system systemd[1519]: Stopped mpris-proxy.service - Bluetooth mpris proxy.
+11月 21 13:47:45 system systemd[1519]: Stopping wireplumber.service - Multimedia Service Session Manager...
+11月 21 13:47:45 system systemd[1519]: Stopped wireplumber.service - Multimedia Service Session Manager.
+11月 21 13:47:45 system systemd[1519]: Stopping dbus.service - D-Bus User Message Bus...
+11月 21 13:47:45 system systemd[1519]: Stopping pipewire.service - PipeWire Multimedia Service...
+11月 21 13:47:45 system systemd[1519]: Stopped dbus.service - D-Bus User Message Bus.
+11月 21 13:47:45 system systemd[1519]: Stopped pipewire.service - PipeWire Multimedia Service.
+11月 21 13:47:45 system systemd[1519]: Removed slice session.slice - User Core Session Slice.
+11月 21 13:47:45 system systemd[1519]: Stopped target basic.target - Basic System.
+11月 21 13:47:45 system systemd[1519]: Stopped target paths.target - Paths.
+11月 21 13:47:45 system systemd[1519]: Stopped target sockets.target - Sockets.
+11月 21 13:47:45 system systemd[1519]: Stopped target timers.target - Timers.
+11月 21 13:47:45 system systemd[1519]: Closed dbus.socket - D-Bus User Message Bus Socket.
+11月 21 13:47:45 system systemd[1519]: Closed dirmngr.socket - GnuPG network certificate management daemon.
+11月 21 13:47:45 system systemd[1519]: Closed gnome-keyring-daemon.socket - GNOME Keyring daemon.
+11月 21 13:47:45 system systemd[1519]: Closed gpg-agent-browser.socket - GnuPG cryptographic agent and passphrase cache (access for web browsers).
+11月 21 13:47:45 system systemd[1519]: Closed gpg-agent-extra.socket - GnuPG cryptographic agent and passphrase cache (restricted).
+11月 21 13:47:45 system systemd[1519]: Stopping gpg-agent-ssh.socket - GnuPG cryptographic agent (ssh-agent emulation)...
+11月 21 13:47:45 system systemd[1519]: Stopping gpg-agent.socket - GnuPG cryptographic agent and passphrase cache...
+11月 21 13:47:45 system systemd[1519]: Closed keyboxd.socket - GnuPG public key management service.
+11月 21 13:47:45 system systemd[1519]: Closed pipewire-pulse.socket - PipeWire PulseAudio.
+11月 21 13:47:45 system systemd[1519]: Closed pipewire.socket - PipeWire Multimedia System Sockets.
+11月 21 13:47:45 system systemd[1519]: Closed speech-dispatcher.socket - Speech Dispatcher Socket.
+11月 21 13:47:45 system systemd[1519]: Closed systemd-ask-password.socket - Query the User Interactively for a Password.
+11月 21 13:47:45 system systemd[1519]: Closed systemd-journalctl.socket - Journal Log Access Socket.
+11月 21 13:47:45 system systemd[1519]: Closed gpg-agent.socket - GnuPG cryptographic agent and passphrase cache.
+11月 21 13:47:45 system systemd[1519]: Closed gpg-agent-ssh.socket - GnuPG cryptographic agent (ssh-agent emulation).
+11月 21 13:47:45 system systemd[1519]: Closed gcr-ssh-agent.socket - GCR ssh-agent wrapper.
+11月 21 13:47:45 system systemd[1519]: Stopping ssh-agent.socket - OpenSSH Agent socket...
+11月 21 13:47:45 system systemd[1519]: Closed ssh-agent.socket - OpenSSH Agent socket.
+11月 21 13:47:45 system systemd[1519]: Removed slice app.slice - User Application Slice.
+11月 21 13:47:45 system systemd[1519]: Reached target shutdown.target - Shutdown.
+11月 21 13:47:45 system systemd[1519]: Finished systemd-exit.service - Exit the Session.
+11月 21 13:47:45 system systemd[1519]: Reached target exit.target - Exit the Session.
+11月 21 13:47:46 system systemd-logind[556]: Removed session 20.
+11月 21 13:47:46 system systemd[1]: user@1000.service: Deactivated successfully.
+11月 21 13:47:46 system systemd[1]: Stopped user@1000.service - User Manager for UID 1000.
+11月 21 13:47:46 system systemd[1]: Stopping user-runtime-dir@1000.service - User Runtime Directory /run/user/1000...
+11月 21 13:47:46 system systemd[1]: run-user-1000.mount: Deactivated successfully.
+11月 21 13:47:46 system systemd[1]: user-runtime-dir@1000.service: Deactivated successfully.
+11月 21 13:47:46 system systemd[1]: Stopped user-runtime-dir@1000.service - User Runtime Directory /run/user/1000.
+11月 21 13:47:46 system systemd[1]: Removed slice user-1000.slice - User Slice of UID 1000.
+11月 21 13:47:46 system systemd[1]: user-1000.slice: Consumed 1.173s CPU time over 21.010s wall clock time, 20.8M memory peak.
+11月 21 13:49:15 system sshd-session[1594]: Accepted password for ab from 192.0.2.1 port 54272 ssh2
+11月 21 13:49:15 system sshd-session[1594]: pam_unix(sshd:session): session opened for user ab(uid=1000) by ab(uid=0)
+11月 21 13:49:15 system systemd[1]: Created slice user-1000.slice - User Slice of UID 1000.
+11月 21 13:49:15 system systemd[1]: Starting user-runtime-dir@1000.service - User Runtime Directory /run/user/1000...
+11月 21 13:49:15 system systemd-logind[556]: New session '21' of user 'ab' with class 'user' and type 'tty'.
+11月 21 13:49:15 system systemd[1]: Finished user-runtime-dir@1000.service - User Runtime Directory /run/user/1000.
+11月 21 13:49:15 system systemd[1]: Starting user@1000.service - User Manager for UID 1000...
+11月 21 13:49:15 system (systemd)[1604]: PAM (systemd-user) /usr/lib/pam.d is not supported on this system; see /usr/share/doc/libpam0g/Debian-PAM-MiniPolicy.gz
+11月 21 13:49:15 system (systemd)[1604]: pam_unix(systemd-user:session): session opened for user ab(uid=1000) by ab(uid=0)
+11月 21 13:49:15 system systemd-logind[556]: New session '22' of user 'ab' with class 'manager' and type 'unspecified'.
+11月 21 13:49:15 system systemd[1604]: Queued start job for default target default.target.
+11月 21 13:49:15 system systemd[1604]: Created slice app.slice - User Application Slice.
+11月 21 13:49:15 system systemd[1604]: Created slice session.slice - User Core Session Slice.
+11月 21 13:49:15 system systemd[1604]: Reached target paths.target - Paths.
+11月 21 13:49:15 system systemd[1604]: Reached target timers.target - Timers.
+11月 21 13:49:15 system systemd[1604]: Starting dbus.socket - D-Bus User Message Bus Socket...
+11月 21 13:49:15 system systemd[1604]: Listening on dirmngr.socket - GnuPG network certificate management daemon.
+11月 21 13:49:15 system systemd[1604]: Listening on gnome-keyring-daemon.socket - GNOME Keyring daemon.
+11月 21 13:49:15 system systemd[1604]: Listening on gpg-agent-browser.socket - GnuPG cryptographic agent and passphrase cache (access for web browsers).
+11月 21 13:49:15 system systemd[1604]: Listening on gpg-agent-extra.socket - GnuPG cryptographic agent and passphrase cache (restricted).
+11月 21 13:49:15 system systemd[1604]: Starting gpg-agent.socket - GnuPG cryptographic agent and passphrase cache...
+11月 21 13:49:15 system systemd[1604]: Listening on keyboxd.socket - GnuPG public key management service.
+11月 21 13:49:15 system systemd[1604]: Listening on pipewire-pulse.socket - PipeWire PulseAudio.
+11月 21 13:49:15 system systemd[1604]: Listening on pipewire.socket - PipeWire Multimedia System Sockets.
+11月 21 13:49:15 system systemd[1604]: Listening on speech-dispatcher.socket - Speech Dispatcher Socket.
+11月 21 13:49:15 system systemd[1604]: Starting ssh-agent.socket - OpenSSH Agent socket...
+11月 21 13:49:15 system systemd[1604]: Listening on systemd-ask-password.socket - Query the User Interactively for a Password.
+11月 21 13:49:15 system systemd[1604]: Listening on systemd-journalctl.socket - Journal Log Access Socket.
+11月 21 13:49:15 system systemd[1604]: Listening on dbus.socket - D-Bus User Message Bus Socket.
+11月 21 13:49:15 system systemd[1604]: Listening on gpg-agent.socket - GnuPG cryptographic agent and passphrase cache.
+11月 21 13:49:15 system systemd[1604]: Listening on ssh-agent.socket - OpenSSH Agent socket.
+11月 21 13:49:15 system systemd[1604]: Starting gcr-ssh-agent.socket - GCR ssh-agent wrapper...
+11月 21 13:49:15 system systemd[1604]: Listening on gcr-ssh-agent.socket - GCR ssh-agent wrapper.
+11月 21 13:49:15 system systemd[1604]: Starting gpg-agent-ssh.socket - GnuPG cryptographic agent (ssh-agent emulation)...
+11月 21 13:49:16 system systemd[1604]: Listening on gpg-agent-ssh.socket - GnuPG cryptographic agent (ssh-agent emulation).
+11月 21 13:49:16 system systemd[1604]: Reached target sockets.target - Sockets.
+11月 21 13:49:16 system systemd[1604]: Reached target basic.target - Basic System.
+11月 21 13:49:16 system systemd[1]: Started user@1000.service - User Manager for UID 1000.
+11月 21 13:49:16 system systemd[1604]: Starting dbus.service - D-Bus User Message Bus...
+11月 21 13:49:16 system systemd[1]: Started session-21.scope - Session 21 of User ab.
+11月 21 13:49:16 system systemd[1604]: Started pipewire.service - PipeWire Multimedia Service.
+11月 21 13:49:16 system dbus-daemon[1627]: [session uid=1000 pid=1627 pidfd=5] AppArmor D-Bus mediation is enabled
+11月 21 13:49:16 system systemd[1604]: Started dbus.service - D-Bus User Message Bus.
+11月 21 13:49:16 system sshd-session[1629]: Received disconnect from 192.0.2.1 port 54272:11: disconnected by user
+11月 21 13:49:16 system sshd-session[1629]: Disconnected from user ab 192.0.2.1 port 54272
+11月 21 13:49:16 system sshd-session[1594]: pam_unix(sshd:session): session closed for user ab
+11月 21 13:49:16 system systemd[1604]: Started mpris-proxy.service - Bluetooth mpris proxy.
+11月 21 13:49:16 system systemd[1]: session-21.scope: Deactivated successfully.
+11月 21 13:49:16 system systemd[1604]: Started wireplumber.service - Multimedia Service Session Manager.
+11月 21 13:49:16 system systemd[1604]: Started filter-chain.service - PipeWire filter chain daemon.
+11月 21 13:49:16 system systemd-logind[556]: Session 21 logged out. Waiting for processes to exit.
+11月 21 13:49:16 system systemd-logind[556]: Removed session 21.
+11月 21 13:49:16 system systemd[1604]: Started pipewire-pulse.service - PipeWire PulseAudio.
+11月 21 13:49:16 system systemd[1604]: Reached target default.target - Main User Target.
+11月 21 13:49:16 system systemd[1604]: Startup finished in 250ms.
+11月 21 13:49:16 system sshd-session[1636]: Accepted password for ab from 192.0.2.1 port 54276 ssh2
+11月 21 13:49:16 system sshd-session[1636]: pam_unix(sshd:session): session opened for user ab(uid=1000) by ab(uid=0)
+11月 21 13:49:16 system systemd-logind[556]: New session '23' of user 'ab' with class 'user' and type 'tty'.
+11月 21 13:49:16 system systemd[1]: Started session-23.scope - Session 23 of User ab.
+11月 21 13:49:16 system wireplumber[1632]: wp-device: SPA handle 'api.libcamera.enum.manager' could not be loaded; is it installed?
+11月 21 13:49:16 system wireplumber[1632]: s-monitors-libcamera: PipeWire's libcamera SPA plugin is missing or broken. Some camera types may not be supported.
+11月 21 13:49:16 system sshd-session[1662]: Received disconnect from 192.0.2.1 port 54276:11: disconnected by user
+11月 21 13:49:16 system sshd-session[1662]: Disconnected from user ab 192.0.2.1 port 54276
+11月 21 13:49:16 system sshd-session[1636]: pam_unix(sshd:session): session closed for user ab
+11月 21 13:49:16 system systemd[1]: session-23.scope: Deactivated successfully.
+11月 21 13:49:16 system systemd-logind[556]: Session 23 logged out. Waiting for processes to exit.
+11月 21 13:49:16 system systemd-logind[556]: Removed session 23.
+11月 21 13:49:21 system sshd-session[1668]: Accepted password for ab from 192.0.2.1 port 33954 ssh2
+11月 21 13:49:21 system sshd-session[1668]: pam_unix(sshd:session): session opened for user ab(uid=1000) by ab(uid=0)
+11月 21 13:49:21 system systemd-logind[556]: New session '24' of user 'ab' with class 'user' and type 'tty'.
+11月 21 13:49:21 system systemd[1]: Started session-24.scope - Session 24 of User ab.
+11月 21 13:49:53 system sshd-session[1676]: Received disconnect from 192.0.2.1 port 33954:11: disconnected by user
+11月 21 13:49:53 system sshd-session[1676]: Disconnected from user ab 192.0.2.1 port 33954
+11月 21 13:49:53 system sshd-session[1668]: pam_unix(sshd:session): session closed for user ab
+11月 21 13:49:53 system systemd[1]: session-24.scope: Deactivated successfully.
+11月 21 13:49:53 system systemd-logind[556]: Session 24 logged out. Waiting for processes to exit.
+11月 21 13:49:53 system systemd-logind[556]: Removed session 24.
+11月 21 13:50:02 system sshd-session[1709]: Accepted password for ab from 192.0.2.1 port 43870 ssh2
+11月 21 13:50:02 system sshd-session[1709]: pam_unix(sshd:session): session opened for user ab(uid=1000) by ab(uid=0)
+11月 21 13:50:02 system systemd-logind[556]: New session '25' of user 'ab' with class 'user' and type 'tty'.
+11月 21 13:50:02 system systemd[1]: Started session-25.scope - Session 25 of User ab.
+11月 21 13:50:02 system sshd-session[1717]: Received disconnect from 192.0.2.1 port 43870:11: disconnected by user
+11月 21 13:50:02 system sshd-session[1717]: Disconnected from user ab 192.0.2.1 port 43870
+11月 21 13:50:02 system sshd-session[1709]: pam_unix(sshd:session): session closed for user ab
+11月 21 13:50:02 system systemd[1]: session-25.scope: Deactivated successfully.
+11月 21 13:50:02 system systemd-logind[556]: Session 25 logged out. Waiting for processes to exit.
+11月 21 13:50:02 system systemd-logind[556]: Removed session 25.
+11月 21 13:50:12 system systemd[1]: Stopping user@1000.service - User Manager for UID 1000...
+11月 21 13:50:12 system systemd[1604]: Activating special unit exit.target...
+11月 21 13:50:12 system systemd[1604]: Stopped target default.target - Main User Target.
+11月 21 13:50:12 system systemd[1604]: Stopping filter-chain.service - PipeWire filter chain daemon...
+11月 21 13:50:12 system systemd[1604]: Stopping mpris-proxy.service - Bluetooth mpris proxy...
+11月 21 13:50:12 system systemd[1604]: Stopping pipewire-pulse.service - PipeWire PulseAudio...
+11月 21 13:50:12 system systemd[1604]: Stopped filter-chain.service - PipeWire filter chain daemon.
+11月 21 13:50:12 system systemd[1604]: Stopped pipewire-pulse.service - PipeWire PulseAudio.
+11月 21 13:50:12 system systemd[1604]: Stopped mpris-proxy.service - Bluetooth mpris proxy.
+11月 21 13:50:12 system systemd[1604]: Stopping wireplumber.service - Multimedia Service Session Manager...
+11月 21 13:50:12 system systemd[1604]: Stopped wireplumber.service - Multimedia Service Session Manager.
+11月 21 13:50:12 system systemd[1604]: Stopping dbus.service - D-Bus User Message Bus...
+11月 21 13:50:12 system systemd[1604]: Stopping pipewire.service - PipeWire Multimedia Service...
+11月 21 13:50:12 system systemd[1604]: Stopped dbus.service - D-Bus User Message Bus.
+11月 21 13:50:12 system systemd[1604]: Stopped pipewire.service - PipeWire Multimedia Service.
+11月 21 13:50:12 system systemd[1604]: Removed slice session.slice - User Core Session Slice.
+11月 21 13:50:12 system systemd[1604]: Stopped target basic.target - Basic System.
+11月 21 13:50:12 system systemd[1604]: Stopped target paths.target - Paths.
+11月 21 13:50:12 system systemd[1604]: Stopped target sockets.target - Sockets.
+11月 21 13:50:12 system systemd[1604]: Stopped target timers.target - Timers.
+11月 21 13:50:12 system systemd[1604]: Closed dbus.socket - D-Bus User Message Bus Socket.
+11月 21 13:50:12 system systemd[1604]: Closed dirmngr.socket - GnuPG network certificate management daemon.
+11月 21 13:50:12 system systemd[1604]: Closed gnome-keyring-daemon.socket - GNOME Keyring daemon.
+11月 21 13:50:12 system systemd[1604]: Closed gpg-agent-browser.socket - GnuPG cryptographic agent and passphrase cache (access for web browsers).
+11月 21 13:50:12 system systemd[1604]: Closed gpg-agent-extra.socket - GnuPG cryptographic agent and passphrase cache (restricted).
+11月 21 13:50:12 system systemd[1604]: Stopping gpg-agent-ssh.socket - GnuPG cryptographic agent (ssh-agent emulation)...
+11月 21 13:50:12 system systemd[1604]: Stopping gpg-agent.socket - GnuPG cryptographic agent and passphrase cache...
+11月 21 13:50:12 system systemd[1604]: Closed keyboxd.socket - GnuPG public key management service.
+11月 21 13:50:12 system systemd[1604]: Closed pipewire-pulse.socket - PipeWire PulseAudio.
+11月 21 13:50:12 system systemd[1604]: Closed pipewire.socket - PipeWire Multimedia System Sockets.
+11月 21 13:50:12 system systemd[1604]: Closed speech-dispatcher.socket - Speech Dispatcher Socket.
+11月 21 13:50:12 system systemd[1604]: Closed systemd-ask-password.socket - Query the User Interactively for a Password.
+11月 21 13:50:12 system systemd[1604]: Closed systemd-journalctl.socket - Journal Log Access Socket.
+11月 21 13:50:12 system systemd[1604]: Closed gpg-agent.socket - GnuPG cryptographic agent and passphrase cache.
+11月 21 13:50:12 system systemd[1604]: Closed gpg-agent-ssh.socket - GnuPG cryptographic agent (ssh-agent emulation).
+11月 21 13:50:12 system systemd[1604]: Closed gcr-ssh-agent.socket - GCR ssh-agent wrapper.
+11月 21 13:50:12 system systemd[1604]: Stopping ssh-agent.socket - OpenSSH Agent socket...
+11月 21 13:50:12 system systemd[1604]: Closed ssh-agent.socket - OpenSSH Agent socket.
+11月 21 13:50:12 system systemd[1604]: Removed slice app.slice - User Application Slice.
+11月 21 13:50:12 system systemd[1604]: Reached target shutdown.target - Shutdown.
+11月 21 13:50:12 system systemd[1604]: Finished systemd-exit.service - Exit the Session.
+11月 21 13:50:12 system systemd[1604]: Reached target exit.target - Exit the Session.
+11月 21 13:50:12 system systemd-logind[556]: Removed session 22.
+11月 21 13:50:12 system (sd-pam)[1606]: pam_unix(systemd-user:session): session closed for user ab
+11月 21 13:50:12 system systemd[1]: user@1000.service: Deactivated successfully.
+11月 21 13:50:12 system systemd[1]: Stopped user@1000.service - User Manager for UID 1000.
+11月 21 13:50:12 system systemd[1]: Stopping user-runtime-dir@1000.service - User Runtime Directory /run/user/1000...
+11月 21 13:50:12 system systemd[1]: run-user-1000.mount: Deactivated successfully.
+11月 21 13:50:12 system systemd[1]: user-runtime-dir@1000.service: Deactivated successfully.
+11月 21 13:50:12 system systemd[1]: Stopped user-runtime-dir@1000.service - User Runtime Directory /run/user/1000.
+11月 21 13:50:12 system systemd[1]: Removed slice user-1000.slice - User Slice of UID 1000.
+11月 21 13:50:12 system systemd[1]: user-1000.slice: Consumed 1.614s CPU time over 56.891s wall clock time, 69M memory peak.
+11月 21 13:53:16 system systemd[1]: Starting plocate-updatedb.service - Update the plocate database...
+11月 21 13:53:23 system systemd[1]: plocate-updatedb.service: Deactivated successfully.
+11月 21 13:53:23 system systemd[1]: Finished plocate-updatedb.service - Update the plocate database.
+11月 21 13:53:23 system systemd[1]: plocate-updatedb.service: Consumed 2.614s CPU time over 7.083s wall clock time, 469.1M memory peak.
+11月 21 13:55:01 system CRON[1754]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)
+11月 21 13:55:01 system CRON[1756]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)
+11月 21 13:55:01 system CRON[1754]: pam_unix(cron:session): session closed for user root
+11月 21 13:57:07 system sshd-session[1759]: Accepted password for ab from 192.0.2.1 port 33758 ssh2
+11月 21 13:57:07 system sshd-session[1759]: pam_unix(sshd:session): session opened for user ab(uid=1000) by ab(uid=0)
+11月 21 13:57:07 system systemd[1]: Created slice user-1000.slice - User Slice of UID 1000.
+11月 21 13:57:07 system systemd[1]: Starting user-runtime-dir@1000.service - User Runtime Directory /run/user/1000...
+11月 21 13:57:07 system systemd-logind[556]: New session '27' of user 'ab' with class 'user' and type 'tty'.
+11月 21 13:57:07 system systemd[1]: Finished user-runtime-dir@1000.service - User Runtime Directory /run/user/1000.
+11月 21 13:57:07 system systemd[1]: Starting user@1000.service - User Manager for UID 1000...
+11月 21 13:57:07 system (systemd)[1772]: PAM (systemd-user) /usr/lib/pam.d is not supported on this system; see /usr/share/doc/libpam0g/Debian-PAM-MiniPolicy.gz
+11月 21 13:57:07 system (systemd)[1772]: pam_unix(systemd-user:session): session opened for user ab(uid=1000) by ab(uid=0)
+11月 21 13:57:07 system systemd-logind[556]: New session '28' of user 'ab' with class 'manager' and type 'unspecified'.
+11月 21 13:57:07 system systemd[1772]: Queued start job for default target default.target.
+11月 21 13:57:07 system systemd[1772]: Created slice app.slice - User Application Slice.
+11月 21 13:57:07 system systemd[1772]: Created slice session.slice - User Core Session Slice.
+11月 21 13:57:07 system systemd[1772]: Reached target paths.target - Paths.
+11月 21 13:57:07 system systemd[1772]: Reached target timers.target - Timers.
+11月 21 13:57:07 system systemd[1772]: Starting dbus.socket - D-Bus User Message Bus Socket...
+11月 21 13:57:07 system systemd[1772]: Listening on dirmngr.socket - GnuPG network certificate management daemon.
+11月 21 13:57:07 system systemd[1772]: Listening on gnome-keyring-daemon.socket - GNOME Keyring daemon.
+11月 21 13:57:07 system systemd[1772]: Listening on gpg-agent-browser.socket - GnuPG cryptographic agent and passphrase cache (access for web browsers).
+11月 21 13:57:07 system systemd[1772]: Listening on gpg-agent-extra.socket - GnuPG cryptographic agent and passphrase cache (restricted).
+11月 21 13:57:07 system systemd[1772]: Starting gpg-agent.socket - GnuPG cryptographic agent and passphrase cache...
+11月 21 13:57:07 system systemd[1772]: Listening on keyboxd.socket - GnuPG public key management service.
+11月 21 13:57:07 system systemd[1772]: Listening on pipewire-pulse.socket - PipeWire PulseAudio.
+11月 21 13:57:07 system systemd[1772]: Listening on pipewire.socket - PipeWire Multimedia System Sockets.
+11月 21 13:57:07 system systemd[1772]: Listening on speech-dispatcher.socket - Speech Dispatcher Socket.
+11月 21 13:57:07 system systemd[1772]: Starting ssh-agent.socket - OpenSSH Agent socket...
+11月 21 13:57:07 system systemd[1772]: Listening on systemd-ask-password.socket - Query the User Interactively for a Password.
+11月 21 13:57:07 system systemd[1772]: Listening on systemd-journalctl.socket - Journal Log Access Socket.
+11月 21 13:57:07 system systemd[1772]: Listening on dbus.socket - D-Bus User Message Bus Socket.
+11月 21 13:57:07 system systemd[1772]: Listening on gpg-agent.socket - GnuPG cryptographic agent and passphrase cache.
+11月 21 13:57:07 system systemd[1772]: Listening on ssh-agent.socket - OpenSSH Agent socket.
+11月 21 13:57:07 system systemd[1772]: Starting gcr-ssh-agent.socket - GCR ssh-agent wrapper...
+11月 21 13:57:07 system systemd[1772]: Listening on gcr-ssh-agent.socket - GCR ssh-agent wrapper.
+11月 21 13:57:07 system systemd[1772]: Starting gpg-agent-ssh.socket - GnuPG cryptographic agent (ssh-agent emulation)...
+11月 21 13:57:07 system systemd[1772]: Listening on gpg-agent-ssh.socket - GnuPG cryptographic agent (ssh-agent emulation).
+11月 21 13:57:07 system systemd[1772]: Reached target sockets.target - Sockets.
+11月 21 13:57:07 system systemd[1772]: Reached target basic.target - Basic System.
+11月 21 13:57:07 system systemd[1772]: Starting dbus.service - D-Bus User Message Bus...
+11月 21 13:57:07 system systemd[1772]: Started pipewire.service - PipeWire Multimedia Service.
+11月 21 13:57:07 system systemd[1]: Started user@1000.service - User Manager for UID 1000.
+11月 21 13:57:07 system systemd[1]: Started session-27.scope - Session 27 of User ab.
+11月 21 13:57:07 system dbus-daemon[1796]: [session uid=1000 pid=1796 pidfd=5] AppArmor D-Bus mediation is enabled
+11月 21 13:57:07 system systemd[1772]: Started dbus.service - D-Bus User Message Bus.
+11月 21 13:57:07 system systemd[1772]: Started mpris-proxy.service - Bluetooth mpris proxy.
+11月 21 13:57:07 system systemd[1772]: Started wireplumber.service - Multimedia Service Session Manager.
+11月 21 13:57:07 system systemd[1772]: Started filter-chain.service - PipeWire filter chain daemon.
+11月 21 13:57:07 system systemd[1772]: Started pipewire-pulse.service - PipeWire PulseAudio.
+11月 21 13:57:07 system systemd[1772]: Reached target default.target - Main User Target.
+11月 21 13:57:07 system systemd[1772]: Startup finished in 281ms.
+11月 21 13:57:07 system sshd-session[1799]: Received disconnect from 192.0.2.1 port 33758:11: disconnected by user
+11月 21 13:57:07 system sshd-session[1799]: Disconnected from user ab 192.0.2.1 port 33758
+11月 21 13:57:07 system sshd-session[1759]: pam_unix(sshd:session): session closed for user ab
+11月 21 13:57:07 system systemd[1]: session-27.scope: Deactivated successfully.
+11月 21 13:57:07 system systemd-logind[556]: Session 27 logged out. Waiting for processes to exit.
+11月 21 13:57:07 system systemd-logind[556]: Removed session 27.
+11月 21 13:57:07 system sshd-session[1806]: Accepted password for ab from 192.0.2.1 port 33768 ssh2
+11月 21 13:57:07 system sshd-session[1806]: pam_unix(sshd:session): session opened for user ab(uid=1000) by ab(uid=0)
+11月 21 13:57:07 system systemd-logind[556]: New session '29' of user 'ab' with class 'user' and type 'tty'.
+11月 21 13:57:07 system wireplumber[1801]: wp-device: SPA handle 'api.libcamera.enum.manager' could not be loaded; is it installed?
+11月 21 13:57:07 system wireplumber[1801]: s-monitors-libcamera: PipeWire's libcamera SPA plugin is missing or broken. Some camera types may not be supported.
+11月 21 13:57:07 system systemd[1]: Started session-29.scope - Session 29 of User ab.
+11月 21 13:57:08 system sshd-session[1831]: Received disconnect from 192.0.2.1 port 33768:11: disconnected by user
+11月 21 13:57:08 system sshd-session[1831]: Disconnected from user ab 192.0.2.1 port 33768
+11月 21 13:57:08 system sshd-session[1806]: pam_unix(sshd:session): session closed for user ab
+11月 21 13:57:08 system systemd[1]: session-29.scope: Deactivated successfully.
+11月 21 13:57:08 system systemd-logind[556]: Session 29 logged out. Waiting for processes to exit.
+11月 21 13:57:08 system systemd-logind[556]: Removed session 29.
+11月 21 13:57:10 system sshd-session[1873]: Accepted password for ab from 192.0.2.1 port 33772 ssh2
+11月 21 13:57:10 system sshd-session[1873]: pam_unix(sshd:session): session opened for user ab(uid=1000) by ab(uid=0)
+11月 21 13:57:10 system systemd-logind[556]: New session '30' of user 'ab' with class 'user' and type 'tty'.
+11月 21 13:57:11 system systemd[1]: Started session-30.scope - Session 30 of User ab.

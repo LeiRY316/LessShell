@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="file:///usr/share/nmap/nmap.xsl" type="text/xsl"?>
+<!-- Nmap 7.99 scan initiated Sat Nov 21 13:57:22 2026 as: /usr/lib/nmap/nmap -&#45;privileged -sT -sV -p 22,80,443,445,3389,5900 -oX - 192.0.2.50 -->
+<nmaprun scanner="nmap" args="/usr/lib/nmap/nmap -&#45;privileged -sT -sV -p 22,80,443,445,3389,5900 -oX - 192.0.2.50" start="1795240642" startstr="Sat Nov 21 13:57:22 2026" version="7.99" xmloutputversion="1.05">
+<scaninfo type="connect" protocol="tcp" numservices="6" services="22,80,443,445,3389,5900"/>
+<verbose level="0"/>
+<debugging level="0"/>
+<hosthint><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="192.0.2.50" addrtype="ipv4"/>
+<address addr="52:54:00:4E:E3:A3" addrtype="mac" vendor="QEMU virtual NIC"/>
+<hostnames>
+</hostnames>
+</hosthint>
+<host starttime="1795240646" endtime="1795240647"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="192.0.2.50" addrtype="ipv4"/>
+<address addr="52:54:00:4E:E3:A3" addrtype="mac" vendor="QEMU virtual NIC"/>
+<hostnames>
+</hostnames>
+<ports><port protocol="tcp" portid="22"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="ssh" product="OpenSSH" version="10.2p1 Ubuntu 2ubuntu3.5" extrainfo="Ubuntu Linux; protocol 2.0" ostype="Linux" method="probed" conf="10"><cpe>cpe:/a:openbsd:openssh:10.2p1</cpe><cpe>cpe:/o:linux:linux_kernel</cpe></service></port>
+<port protocol="tcp" portid="80"><state state="closed" reason="conn-refused" reason_ttl="0"/><service name="http" method="table" conf="3"/></port>
+<port protocol="tcp" portid="443"><state state="closed" reason="conn-refused" reason_ttl="0"/><service name="https" method="table" conf="3"/></port>
+<port protocol="tcp" portid="445"><state state="closed" reason="conn-refused" reason_ttl="0"/><service name="microsoft-ds" method="table" conf="3"/></port>
+<port protocol="tcp" portid="3389"><state state="closed" reason="conn-refused" reason_ttl="0"/><service name="ms-wbt-server" method="table" conf="3"/></port>
+<port protocol="tcp" portid="5900"><state state="closed" reason="conn-refused" reason_ttl="0"/><service name="vnc" method="table" conf="3"/></port>
+</ports>
+<times srtt="233" rttvar="925" to="100000"/>
+</host>
+<runstats><finished time="1795240647" timestr="Sat Nov 21 13:57:27 2026" summary="Nmap done at Sat Nov 21 13:57:27 2026; 1 IP address (1 host up) scanned in 4.72 seconds" elapsed="4.72" exit="success"/><hosts up="1" down="0" total="1"/>
+</runstats>
+</nmaprun>

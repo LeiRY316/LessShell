@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Less Shell 工作台
+Name[zh_CN]=Less Shell 工作台
+GenericName=本地数据脱敏工作台
+GenericName[zh_CN]=本地数据脱敏工作台
+Comment=本地网关、符号与流量控制台，以及本地 M 模型配置
+Comment[zh_CN]=本地网关、符号与流量控制台，以及本地 M 模型配置
+Exec=sh -c "exec \\"\\$HOME/.local/bin/lesshell-desktop\\""
+Icon=lesshell-desktop
+Terminal=false
+Categories=Development;Utility;Security;
+Keywords=lesshell;gateway;脱敏;符号;pentest;
+StartupWMClass=lesshell-desktop
+StartupNotify=true

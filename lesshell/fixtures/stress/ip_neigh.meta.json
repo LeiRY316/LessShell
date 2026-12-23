@@ -1,0 +1,10 @@
+{
+  "name": "ip_neigh",
+  "cmd": "ip neigh show",
+  "tool": "ip",
+  "version": "unknown",
+  "exit": 0,
+  "date": "2026-11-21T13:57:27",
+  "bytes": 119,
+  "note": "[mutated stress 批，2026-11-23T12:08:24]"
+}

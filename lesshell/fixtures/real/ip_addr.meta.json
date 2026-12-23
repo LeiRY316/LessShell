@@ -1,0 +1,10 @@
+{
+  "name": "ip_addr",
+  "cmd": "ip -o addr show",
+  "tool": "ip",
+  "version": "unknown",
+  "exit": 0,
+  "date": "2026-11-19T19:37:12",
+  "bytes": 713,
+  "note": ""
+}

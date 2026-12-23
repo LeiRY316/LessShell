@@ -1,0 +1,3 @@
+[{"id":1,"email":"alice@corp.local","role":"admin","password":"C0nt0s0@2024!"},
+{"id":2,"email":"bob@corp.local","role":"user","password":"P@ssw0rd!"},
+{"id":3,"email":"carol@corp.local","role":"user","password":"qwerty123"}]

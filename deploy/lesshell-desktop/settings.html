@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'none'">
+  <title>Less Shell · 模型与运行配置</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">LS</div>
+      <div>
+        <p class="eyebrow">LESS SHELL DESKTOP</p>
+        <h1>模型与运行配置</h1>
+        <p class="header-sub">选择本机 M 模型，保存后由桌面壳用新参数重启网关。</p>
+      </div>
+    </div>
+    <button class="close-btn" id="close-btn" type="button" title="关闭设置">×</button>
+  </header>
+
+  <main class="workspace">
+    <section class="status-card" aria-labelledby="status-title">
+      <div class="status-heading">
+        <div>
+          <p class="section-kicker">运行状态</p>
+          <h2 id="status-title"><span class="status-dot" id="status-dot"></span><span id="status-text">正在读取</span></h2>
+        </div>
+        <span class="version" id="version">v0.2.0</span>
+      </div>
+      <div class="status-grid">
+        <div><span>当前 M</span><strong id="status-backend">—</strong></div>
+        <div><span>进程</span><strong id="status-pid">—</strong></div>
+        <div><span>配置文件</span><strong class="path" id="status-config">—</strong></div>
+      </div>
+      <p class="status-error" id="status-error" hidden></p>
+    </section>
+
+    <form id="settings-form" novalidate>
+      <section class="card">
+        <div class="card-heading">
+          <div><p class="section-kicker">01 / 配置档</p><h2>基本信息</h2></div>
+          <p>配置只保存在本机，不写入仓库。</p>
+        </div>
+        <div class="field-grid two">
+          <label class="field">
+            <span>配置名称</span>
+            <input id="profile-name" name="profileName" type="text" maxlength="60" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>M 后端</span>
+            <select id="backend" name="backend">
+              <option value="local">local · 自研本地模型</option>
+              <option value="offline">offline · 确定性层演示</option>
+            </select>
+          </label>
+        </div>
+        <p class="field-hint" id="backend-hint">严格本地模式：模型缺失、超时或坐标非法时失败关闭，不回退云端。</p>
+      </section>
+
+      <section class="card">
+        <div class="card-heading">
+          <div><p class="section-kicker">02 / 本地模型</p><h2>路径与运行环境</h2></div>
+          <p>模型输出契约保持不变，仅切换本机模型资产。</p>
+        </div>
+        <fieldset id="local-fields">
+          <label class="field">
+            <span>模型目录</span>
+            <div class="input-action">
+              <input id="model-path" name="modelPath" type="text" autocomplete="off" spellcheck="false">
+              <button id="choose-model" class="secondary" type="button">选择目录</button>
+            </div>
+          </label>
+          <label class="field">
+            <span>Python 解释器</span>
+            <div class="input-action">
+              <input id="python-path" name="pythonPath" type="text" autocomplete="off" spellcheck="false">
+              <button id="choose-python" class="secondary" type="button">选择文件</button>
+            </div>
+          </label>
+          <p class="field-hint">Python 应指向模型环境的 <code>.venv/bin/python</code>；不要指向系统 Python，除非已安装模型依赖。</p>
+        </fieldset>
+      </section>
+
+      <section class="card">
+        <div class="card-heading">
+          <div><p class="section-kicker">03 / 推理参数</p><h2>预算与滑窗</h2></div>
+          <p>参数会原样传给已存在的 CLI 选项。</p>
+        </div>
+        <fieldset id="parameter-fields">
+          <div class="field-grid four">
+            <label class="field"><span>单次超时（秒）</span><input id="timeout" name="timeout" type="number" min="0.1" max="300" step="0.1"></label>
+            <label class="field"><span>滑窗上限</span><input id="max-length" name="maxLength" type="number" min="2" max="8192" step="1"></label>
+            <label class="field"><span>重叠 token</span><input id="overlap" name="overlap" type="number" min="0" step="1"></label>
+            <label class="field"><span>批量超时（秒）</span><input id="batch-timeout" name="batchTimeout" type="number" min="0.1" max="3600" step="0.1" placeholder="自动"></label>
+          </div>
+        </fieldset>
+      </section>
+
+      <section class="card safety-card">
+        <div class="safety-icon" aria-hidden="true">◇</div>
+        <div>
+          <h2>本地优先，失败关闭</h2>
+          <p>桌面版不提供云端 provider、API Key 或自动回退。严格模式只接受本地 M 的结构化坐标结果；离线模式仅用于演示确定性层。</p>
+        </div>
+      </section>
+
+      <section class="card validation-card" aria-live="polite">
+        <div class="card-heading compact"><h2>配置检查</h2><span class="validation-badge" id="validation-badge">等待检查</span></div>
+        <ul id="validation-list" class="validation-list"></ul>
+      </section>
+
+      <section class="card command-card">
+        <div class="card-heading compact"><h2>生效命令预览</h2><span class="muted">由桌面壳直接启动，不经过旧进程重启</span></div>
+        <pre id="command-preview">正在生成…</pre>
+      </section>
+    </form>
+  </main>
+
+  <footer class="actions">
+    <p id="action-message" role="status">修改后请保存并重启，新参数才会生效。</p>
+    <div>
+      <button id="cancel-btn" class="secondary" type="button">取消</button>
+      <button id="save-btn" class="primary" type="button" disabled>保存并重启</button>
+    </div>
+  </footer>
+
+  <noscript>此设置页需要启用 JavaScript。</noscript>
+  <script src="settings.js"></script>
+</body>
+</html>

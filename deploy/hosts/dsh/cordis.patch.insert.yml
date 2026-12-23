@@ -1,0 +1,23 @@
+# E23 · MCP 工具口注册（追加到 ~/.dsh/profiles/web/cordis.patch.yml 末尾）。
+# 机制：patch 层只认已有条目 id；新增条目必须走【不带 id 的 insert】（追加到组合树末尾）。
+# 生效：DSH web 有 hmr 文件监听，改后数分钟内自动热加载（实测：改后 ~3 分钟拉起
+# mcp 子进程、system 提示词出现 MCP 段）；没动静再重启兜底。
+# ⚠️ GUI 改设置会重写 cordis.patch.yml——本条目曾在 11-22 注册过一次、11-24 发现
+# 丢失；每次改完设置回来跑：dsh --profile web --dump-config | grep mcp-lesshell
+# 工具名：mcp__lesshell__exec / sanitize / facts / kb。
+- insert:
+    - id: mcp-lesshell
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: lesshell
+        transport: stdio
+        # venv 为 editable 安装：demo/ 即生效代码；绝对路径避开 PATH 差异
+        command: !!js process.env.LESSHELL_PYTHON || '/usr/bin/python3'
+        args:
+          - !!js (process.env.LESSHELL_REPO || '/opt/lesshell') + '/lesshell/mcp_server.py'
+          # 必须与网关同目录共享 vault（网关 = 桌壳拉起 `lesshell gateway`，
+          # cwd=$HOME → runtime=!!js process.env.LESSHELL_RUNTIME || '/tmp/lesshell-mcp'；换机/换 cwd 要同改）
+          - --runtime
+          - !!js process.env.LESSHELL_RUNTIME || '/tmp/lesshell-mcp'
+        # 服务端 exec 硬超时 180s，客户端必须更宽
+        toolCallTimeoutMs: 200000

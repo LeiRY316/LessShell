@@ -1,0 +1,10 @@
+{
+  "name": "smbclient_target",
+  "cmd": "smbclient -L //192.0.2.50 -N",
+  "tool": "smbclient",
+  "version": "Version 4.24.6-Debian-4.24.6+dfsg-1",
+  "exit": 1,
+  "date": "2026-11-21T13:57:27",
+  "bytes": 85,
+  "note": ""
+}

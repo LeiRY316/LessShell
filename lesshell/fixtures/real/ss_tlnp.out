@@ -1,0 +1,21 @@
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
+LISTEN 0      511        127.0.0.1:9210       0.0.0.0:*    users:(("qq",pid=196221,fd=108))
+LISTEN 0      32     192.0.2.1:53         0.0.0.0:*   
+LISTEN 0      4096         0.0.0.0:5355       0.0.0.0:*   
+LISTEN 0      128        127.0.0.1:43551      0.0.0.0:*    users:(("clash-verge",pid=109731,fd=10))
+LISTEN 0      10           0.0.0.0:8082       0.0.0.0:*    users:(("qq",pid=196221,fd=305))
+LISTEN 0      511        127.0.0.1:3080       0.0.0.0:*    users:(("node-MainThread",pid=1526,fd=22))
+LISTEN 0      10         127.0.0.1:4001       0.0.0.0:*    users:(("qq",pid=196221,fd=151))
+LISTEN 0      511        127.0.0.1:37051      0.0.0.0:*    users:(("folia-major",pid=177677,fd=129))
+LISTEN 0      10         127.0.0.1:4301       0.0.0.0:*    users:(("qq",pid=196221,fd=157))
+LISTEN 0      10         127.0.0.1:4310       0.0.0.0:*    users:(("qq",pid=196221,fd=167))
+LISTEN 0      50           0.0.0.0:445        0.0.0.0:*   
+LISTEN 0      50           0.0.0.0:139        0.0.0.0:*   
+LISTEN 0      4096       127.0.0.1:5335       0.0.0.0:*   
+LISTEN 0      4096      127.0.0.54:53         0.0.0.0:*   
+LISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*   
+LISTEN 0      4096       127.0.0.1:7897       0.0.0.0:*   
+LISTEN 0      4096            [::]:5355          [::]:*   
+LISTEN 0      50              [::]:445           [::]:*   
+LISTEN 0      50              [::]:139           [::]:*   
+LISTEN 0      511                *:43509            *:*    users:(("folia-major",pid=177677,fd=87))

@@ -1,0 +1,6 @@
+{
+ "name": "adv_crit_upper_hex32",
+ "case": "crit_upper_hex32",
+ "cat": "批评",
+ "note": "对抗合成样本：虚构真值，脱敏器未预知"
+}

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "m-local"
+version = "0.1.0"
+description = "Local natural-language sensitive-value discovery layer M"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+  "torch",
+  "transformers",
+  "datasets",
+  "accelerate",
+  "scikit-learn",
+  "sentencepiece",
+  "protobuf",
+  "tiktoken"
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

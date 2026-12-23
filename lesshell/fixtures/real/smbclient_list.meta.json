@@ -1,0 +1,10 @@
+{
+  "name": "smbclient_list",
+  "cmd": "smbclient -L 127.0.0.1 -N",
+  "tool": "smbclient",
+  "version": "Version 4.25.1",
+  "exit": 0,
+  "date": "2026-11-19T19:37:12",
+  "bytes": 238,
+  "note": ""
+}

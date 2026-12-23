@@ -1,0 +1,1 @@
+{"user": {"id": 7, "email": "alice@corp.local", "name": "Alice Zhang"}, "auth": {"password": "C0nt0s0@2024!", "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbGljZSJ9.c2lnbmF0dXJlYWJjZGVm"}, "rows": [{"id": 1, "email": "bob@corp.local"}, {"id": 2, "email": "carol@corp.local"}]}

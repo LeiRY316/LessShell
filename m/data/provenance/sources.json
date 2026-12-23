@@ -1,0 +1,102 @@
+{
+  "version": "0.1",
+  "updated_at": "2026-12-23",
+  "sources": [
+    {
+      "id": "internal-synthetic",
+      "name": "M internal synthetic data",
+      "license": "Apache-2.0",
+      "training_use": "training-allowed-after-validation",
+      "restrictions": [
+        "No real credentials",
+        "Independent validation required",
+        "Prompt and generator provenance required"
+      ],
+      "attribution": "Project M"
+    },
+    {
+      "id": "creddetx",
+      "name": "CredDetX",
+      "url": "https://huggingface.co/datasets/CobuildX-AI/CredDetX",
+      "license": "CC-BY-4.0",
+      "training_use": "evaluation-only",
+      "restrictions": [
+        "Do not train on test split",
+        "Project policy treats the full benchmark as evaluation-only until owner approval"
+      ],
+      "attribution": "Sudalai Rajkumar and Sairaam Varadarajan, CobuildX AI"
+    },
+    {
+      "id": "prowlbench",
+      "name": "ProwlBench",
+      "url": "https://github.com/Lercas/prowlbench",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "training_use": "noncommercial-only",
+      "restrictions": [
+        "Commercial training prohibited",
+        "Disclosed train/test leakage makes it unsuitable as a clean training set"
+      ],
+      "attribution": "Lercas / Prowl"
+    },
+    {
+      "id": "samsung-creddata",
+      "name": "Samsung CredData",
+      "url": "https://github.com/Samsung/CredData",
+      "license": "Apache-2.0 repository; per-file original licenses",
+      "training_use": "conditional-training",
+      "restrictions": [
+        "Check each source repository license",
+        "Preserve attribution",
+        "Confirm credential values remain obfuscated"
+      ],
+      "attribution": "Samsung"
+    },
+    {
+      "id": "secretbench",
+      "name": "SecretBench",
+      "url": "https://github.com/setu1421/SecretBench",
+      "license": "MIT metadata; gated data protection agreement",
+      "training_use": "restricted",
+      "restrictions": [
+        "Written access and data protection agreement required",
+        "Contains sensitive data"
+      ],
+      "attribution": "Setu Kumar Basak et al."
+    },
+    {
+      "id": "fpsecretbench",
+      "name": "FPSecretBench",
+      "url": "https://github.com/setu1421/FPSecretBench",
+      "license": "MIT metadata; gated data protection agreement",
+      "training_use": "restricted",
+      "restrictions": [
+        "Written access and data protection agreement required",
+        "May contain mislabeled true positives"
+      ],
+      "attribution": "Setu Kumar Basak et al."
+    },
+    {
+      "id": "openpii",
+      "name": "OpenPII 1.5M",
+      "url": "https://huggingface.co/datasets/ai4privacy/pii-masking-openpii-1.5m",
+      "license": "CC-BY-4.0",
+      "training_use": "conditional-training",
+      "restrictions": [
+        "Use for PII negatives and general NER only unless owner approves otherwise",
+        "Preserve attribution"
+      ],
+      "attribution": "ai4privacy"
+    },
+    {
+      "id": "real-leaked-credentials",
+      "name": "Real leaked credentials and password lists",
+      "license": "unknown-or-restricted",
+      "training_use": "prohibited",
+      "restrictions": [
+        "Never use for training",
+        "Never network-verify"
+      ],
+      "attribution": null
+    }
+  ]
+}

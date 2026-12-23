@@ -1,0 +1,9 @@
+#!/bin/sh
+# lessshell-desktop 壳垫片（架构同 dsh-desktop-electron：系统 electron43 + wayland）
+# GPU 沙箱参数抄 DSH 桌面端实测值（本机 NVIDIA 下不开会 FATAL 1002）
+export ELECTRON_OZONE_PLATFORM_HINT="${ELECTRON_OZONE_PLATFORM_HINT:-wayland}"
+DATA="$HOME/.local/share/lesshell-desktop"
+mkdir -p "$DATA"
+exec /usr/bin/electron43 "$HOME/.local/opt/lesshell-desktop" \
+  --ozone-platform=wayland --disable-gpu-sandbox --disable-dev-shm-usage "$@" \
+  >>"$DATA/shell.log" 2>&1

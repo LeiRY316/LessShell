@@ -1,0 +1,112 @@
+# DSH web 收口 overlay（E8）：在已注册 mcp-lesshell 的 web profile 上追加。
+# 先应用 cordis.patch.insert.yml，再应用本文件；provider/baseURL 沿用 web profile。
+# 用法：
+#   LESSHELL_REPO=/path/to/lesshell LESSHELL_RUNTIME=/path/to/runtime \
+#   LESSHELL_PYTHON=/path/to/python3 dsh --profile web \
+#     --patch deploy/hosts/dsh/locked-web.patch.yml
+- id: tool-bash
+  disabled: true
+- id: tool-pwsh
+  disabled: true
+- id: tool-jobs
+  disabled: true
+- id: tool-fs
+  disabled: true
+- id: tool-fs-search
+  disabled: true
+- id: agent-instructions
+  disabled: true
+- id: skill
+  disabled: true
+- id: skill-filesystem
+  disabled: true
+- id: tool-skill
+  disabled: true
+- id: command-goal
+  disabled: true
+- id: tool-goal
+  disabled: true
+- id: subagent-spawn-in-process
+  disabled: true
+- id: subagent-fork-in-process
+  disabled: true
+- id: tool-subagent-control
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-subagent-fork
+  disabled: true
+- id: ptc-runtime
+  disabled: true
+- id: workflow-ptc
+  disabled: true
+- id: tool-workflow
+  disabled: true
+- id: web
+  disabled: true
+- id: web-fetch-http
+  disabled: true
+- id: web-search-deepseek
+  disabled: true
+- id: web-deepseek-api
+  disabled: true
+- id: tool-web
+  disabled: true
+- id: session-reference
+  disabled: true
+- id: file-reference-local
+  disabled: true
+- id: schedule
+  disabled: true
+- id: plugin-manager
+  disabled: true
+- id: tool-plugin-manager
+  disabled: true
+- id: plugin-market
+  disabled: true
+- id: session-telemetry-otel
+  disabled: true
+- id: desktop-product-telemetry
+  disabled: true
+- id: product-analytics
+  disabled: true
+- id: compaction-basic
+  disabled: false
+- id: permission
+  config:
+    presets:
+      read-only:
+        sandbox: read-only
+        approval: ask
+    defaultPreset: read-only
+- id: sandbox-policy
+  config:
+    mode: read-only
+- id: approval
+  config:
+    policy: ask
+- id: mcp-lesshell
+  disabled: true
+- insert:
+    - id: lesshell-session-client
+      name: ./lesshell-session-client/index.mjs
+      config:
+        serverName: lesshell
+        command: !!js process.env.LESSHELL_PYTHON || '/usr/bin/python3'
+        args:
+          - !!js (process.env.LESSHELL_REPO || '/opt/lesshell') + '/lesshell/mcp_server.py'
+          - --runtime
+          - !!js process.env.LESSHELL_RUNTIME || '/tmp/lesshell-mcp'
+          - --profile
+          - read-only
+          - --read-root
+          - !!js process.env.LESSHELL_REPO || '/opt/lesshell'
+          - --max-output
+          - '8388608'
+          - --exec-timeout
+          - '180'
+          - --session-mode
+          - transport
+        env:
+          LESSHELL_SECRET: !!js process.env.LESSHELL_SECRET || 'lesshell-gateway-secret'
+        toolCallTimeoutMs: 200000

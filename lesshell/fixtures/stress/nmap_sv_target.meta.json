@@ -1,0 +1,10 @@
+{
+  "name": "nmap_sv_target",
+  "cmd": "nmap -sT -sV -p 22,80,443,445,3389,5900 192.0.2.50",
+  "tool": "nmap",
+  "version": "Nmap version 7.99 ( https://nmap.org )",
+  "exit": 0,
+  "date": "2026-11-21T13:57:22",
+  "bytes": 648,
+  "note": "[mutated stress 批，2026-11-23T12:08:24]"
+}

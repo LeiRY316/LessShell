@@ -1,0 +1,6 @@
+{
+ "name": "adv_crit_fw_colon",
+ "case": "crit_fw_colon",
+ "cat": "批评",
+ "note": "对抗合成样本：虚构真值，脱敏器未预知"
+}

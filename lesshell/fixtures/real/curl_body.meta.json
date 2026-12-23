@@ -1,0 +1,10 @@
+{
+  "name": "curl_body",
+  "cmd": "curl -sS http://127.0.0.1:18080/api/me",
+  "tool": "curl",
+  "version": "curl 8.23.0 (x86_64-pc-linux-gnu) libcurl/8.23.0 OpenSSL/4.1.0 zlib/1.3.1.zlib-ng brotli/1.2.1 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.5 libssh2/1.11.1 nghttp2/1.71.0 ngtcp2/1.26.0 nghttp3/1.19.0 mit-krb5/1.22.2",
+  "exit": 0,
+  "date": "2026-11-19T19:36:50",
+  "bytes": 273,
+  "note": ""
+}

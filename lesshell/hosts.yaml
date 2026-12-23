@@ -1,0 +1,16 @@
+# 宿主注入识别档案（E31 · 网关抽象化 E-d 第一刀，2026-12-05）：
+# 「宿主每轮自动注入的上下文消息」不是任务文本——会话指纹与标题自愈据此跳过。
+# 换宿主改这里不改代码（上一代是 DSH 前缀硬编码在 sessions.py，换宿主即失灵，
+# E14 孤儿账会重演——网关抽象化讨论 §1 点名的最后一个已知硬编码点）。
+# 纪律：加载失败启动即拒（fail-closed，与 upstreams 同款）；文件不存在回落
+# 内置默认（现状值，旧形态不破）。
+#
+# 来历记录：
+# - skip_prefixes：DSH 每轮注入的 runtime context 快照（E24 实测形态）——
+#   指纹与标题都要跳过，否则注入消息被当任务文本（keaPWu→V9j3Vm→qYpdyS
+#   三代换代的根因，E14 残项根治）；同时用于旧账标题自愈（清注入文本标题）。
+# - internal_prefixes：宿主内部 LLM 调用（如标题生成）——照常过滤，但不建会话。
+
+host_dialects:
+  skip_prefixes: ["Current runtime context", "Time sampled while preparing"]
+  internal_prefixes: ["Generate the session title", "This is an automatically generated check"]

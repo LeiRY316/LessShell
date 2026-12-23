@@ -1,0 +1,28 @@
+{
+  "model": "mdeberta-baseline-sgd-weighted-20261222-v11",
+  "base_model": "microsoft/mDeBERTa-v3-base",
+  "license": "Apache-2.0",
+  "files": {
+    "config.json": {
+      "bytes": 1324,
+      "sha256": "e25101c1d13b43cddd0307a1700c91d3ee9035d06900acc80726792d7594d28b"
+    },
+    "tokenizer.json": {
+      "bytes": 16331629,
+      "sha256": "d7c1074aad8022f59244a187894faba63ec70f27d5ea258c6d0410936e3c040d"
+    },
+    "tokenizer_config.json": {
+      "bytes": 537,
+      "sha256": "56f16a46b18f056e6e6e5a9192b44caf890b1d5f10a726ec1107e8014770472d"
+    },
+    "training_report.json": {
+      "bytes": 22360,
+      "sha256": "bfb7cbd46c40ba2a2e41e6b507db6aa785231d90f163561fe63fecfa738045f0"
+    },
+    "model.safetensors": {
+      "bytes": 556472646,
+      "sha256": "58ebb8f8afd29aa2cdeeb633f84c3389f336fdf4e4f9904a10162cb58260e955",
+      "delivery": "github-release"
+    }
+  }
+}

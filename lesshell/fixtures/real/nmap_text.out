@@ -1,0 +1,10 @@
+Starting Nmap 7.993 ( https://nmap.org ) at 2026-11-19 19:36 +0800
+Nmap scan report for localhost (127.0.0.1)
+Host is up (0.00014s latency).
+Not shown: 1998 closed tcp ports (conn-refused)
+PORT    STATE SERVICE     VERSION
+139/tcp open  netbios-ssn Samba smbd 4
+445/tcp open  netbios-ssn Samba smbd 4
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 11.18 seconds

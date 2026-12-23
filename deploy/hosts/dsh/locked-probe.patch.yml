@@ -1,0 +1,116 @@
+# DSH 收口探针 overlay（E8）：只保留 Less Shell 文本口与 MCP 工具口。
+# 用法：
+#   LESSHELL_REPO=/path/to/lesshell LESSHELL_RUNTIME=/path/to/runtime \
+#   LESSHELL_PYTHON=/path/to/python3 dsh --profile headless \
+#     --patch deploy/hosts/dsh/locked-probe.patch.yml "<任务>"
+# 路径未设置时使用 /opt/lesshell 与 /tmp/lesshell-mcp；生产环境必须显式设置。
+- id: tool-bash
+  disabled: true
+- id: tool-pwsh
+  disabled: true
+- id: tool-jobs
+  disabled: true
+- id: tool-fs
+  disabled: true
+- id: tool-fs-search
+  disabled: true
+- id: agent-instructions
+  disabled: true
+- id: skill
+  disabled: true
+- id: skill-filesystem
+  disabled: true
+- id: tool-skill
+  disabled: true
+- id: command-goal
+  disabled: true
+- id: tool-goal
+  disabled: true
+- id: subagent-spawn-in-process
+  disabled: true
+- id: subagent-fork-in-process
+  disabled: true
+- id: tool-subagent-control
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-subagent-fork
+  disabled: true
+- id: ptc-runtime
+  disabled: true
+- id: workflow-ptc
+  disabled: true
+- id: tool-workflow
+  disabled: true
+- id: web
+  disabled: true
+- id: web-fetch-http
+  disabled: true
+- id: web-search-deepseek
+  disabled: true
+- id: web-deepseek-api
+  disabled: true
+- id: tool-web
+  disabled: true
+- id: plugin-manager
+  disabled: true
+- id: tool-plugin-manager
+  disabled: true
+- id: session-telemetry-otel
+  disabled: true
+- id: compaction-basic
+  disabled: false
+- id: permission
+  config:
+    presets:
+      read-only:
+        sandbox: read-only
+        approval: ask
+    defaultPreset: read-only
+- id: sandbox-policy
+  config:
+    mode: read-only
+- id: approval
+  config:
+    policy: ask
+- id: llm-pi-ai
+  config:
+    providers:
+      lesshell:
+        apiKeyEnv: LESSHELL_DSH_API_KEY
+        api: openai-completions
+        baseURL: !!js process.env.LESSHELL_GATEWAY_URL || 'http://127.0.0.1:8799/v1'
+        models:
+          - id: glm-5.3-flash
+            name: glm-5.3-flash
+            contextWindow: 262144
+            maxTokens: 8192
+- id: agent-default-model
+  config:
+    provider: lesshell
+    model: glm-5.3-flash
+- id: mcp-lesshell
+  disabled: true
+- insert:
+    - id: lesshell-session-client
+      name: ./lesshell-session-client/index.mjs
+      config:
+        serverName: lesshell
+        command: !!js process.env.LESSHELL_PYTHON || '/usr/bin/python3'
+        args:
+          - !!js (process.env.LESSHELL_REPO || '/opt/lesshell') + '/lesshell/mcp_server.py'
+          - --runtime
+          - !!js process.env.LESSHELL_RUNTIME || '/tmp/lesshell-mcp'
+          - --profile
+          - read-only
+          - --read-root
+          - !!js process.env.LESSHELL_REPO || '/opt/lesshell'
+          - --max-output
+          - '8388608'
+          - --exec-timeout
+          - '180'
+          - --session-mode
+          - transport
+        env:
+          LESSHELL_SECRET: !!js process.env.LESSHELL_SECRET || 'lesshell-gateway-secret'
+        toolCallTimeoutMs: 200000

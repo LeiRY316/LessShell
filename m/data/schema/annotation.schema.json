@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/annotation.schema.json",
+  "title": "M raw text annotation",
+  "type": "object",
+  "required": ["segment_id", "text", "annotations", "meta"],
+  "additionalProperties": false,
+  "properties": {
+    "segment_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100000
+    },
+    "annotations": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": ["kind", "text", "occurrence"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cred_trigger",
+              "cred_value",
+              "unresolved_reference"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "occurrence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "trigger_index": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "cred_value"
+                }
+              },
+              "required": ["kind"]
+            },
+            "then": {
+              "required": ["trigger_index"]
+            },
+            "else": {
+              "not": {
+                "required": ["trigger_index"]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "meta": {
+      "$ref": "segment.schema.json#/properties/meta"
+    }
+  }
+}

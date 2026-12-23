@@ -1,0 +1,192 @@
+{
+  "created_at": "2026-12-22T08:35:31.678623+00:00",
+  "status": "accepted_for_training",
+  "independent_validation": {
+    "report": "data/quality/reports/v11-train-candidate.validation.json",
+    "valid": true,
+    "recommendation": "accept",
+    "errors": 0,
+    "warnings": 3,
+    "semantic_sample_records": 18,
+    "note": "split-level独立验收通过；blind人工复核仍待完成"
+  },
+  "policy": {
+    "train": "m2b-candidate-v2 train 3000 + syn-20261222-067..071 500",
+    "validation": "m2b-candidate-v2 validation 500",
+    "blind": "m2b-candidate-v2 blind 300 (064-066)",
+    "reserve": "m2b-candidate-v2 reserve 200"
+  },
+  "input_files": {
+    "data/processed/m2b-candidate-v2/train.jsonl": "14a770ea02cdb164d158652a14bdb79c4eb49c5400c4040d75d37fa015894964",
+    "data/processed/m2b-candidate-v2/validation.jsonl": "0dd6da765dbef59b99a28fd04acebdf97a07eaa6c6192e8af32a69d6548344f4",
+    "data/processed/m2b-candidate-v2/blind.jsonl": "ed404ec321f4e4fe9e9fe8700df79da986fd4a6df5a9f6ef01c3675a7360a72f",
+    "data/processed/m2b-candidate-v2/reserve.jsonl": "c592022361b557182293c78a3174059bd5fd3f4a3e15cfa1828159f202107fc8",
+    "data/interim/normalized/syn-20261222-067.jsonl": "4b39b0d9b95ffe9955586a852b49cf9d6c423d4fbc5f12e1f48dd9ac7caa8bff",
+    "data/interim/normalized/syn-20261222-068.jsonl": "965b6732ad764481f1d59dcd5d4ae50a8823478b750b5d9bc0c2ca42bdf8fed3",
+    "data/interim/normalized/syn-20261222-069.jsonl": "04d4e8476f74cf1cf93b55c2ed76843ead119452b4657011a46a077693d5510a",
+    "data/interim/normalized/syn-20261222-070.jsonl": "a18561a18a143413684f42408dab11e1cbcb60e2dbd37458e48afdfe4c33290d",
+    "data/interim/normalized/syn-20261222-071.jsonl": "4614b0a68648d318b766258acf6c00f78478fb5773144807437642b3c65f3a39"
+  },
+  "output_sha256": {
+    "data/processed/v11-train-candidate/train.jsonl": "d1023dc4228c10ef50d78347309223e7eada08e632109cd3225ec8a844c7ba78",
+    "data/processed/v11-train-candidate/validation.jsonl": "0dd6da765dbef59b99a28fd04acebdf97a07eaa6c6192e8af32a69d6548344f4",
+    "data/processed/v11-train-candidate/blind.jsonl": "ed404ec321f4e4fe9e9fe8700df79da986fd4a6df5a9f6ef01c3675a7360a72f",
+    "data/processed/v11-train-candidate/reserve.jsonl": "c592022361b557182293c78a3174059bd5fd3f4a3e15cfa1828159f202107fc8"
+  },
+  "counts": {
+    "train": 3500,
+    "validation": 500,
+    "blind": 300,
+    "reserve": 200
+  },
+  "splits": {
+    "train": {
+      "records": 3500,
+      "languages": {
+        "zh": 2409,
+        "en": 1091
+      },
+      "quota_categories": {
+        "explicit_positive": 1298,
+        "hard_positive": 700,
+        "safe_negative": 721,
+        "unresolved_reference": 392,
+        "adversarial_mixed": 389
+      },
+      "negative_records": 1502,
+      "negative_ratio": 0.42914285714285716,
+      "unresolved_records": 392,
+      "template_families": 1414,
+      "provenance_ids": [
+        "syn-20261219-002",
+        "syn-20261219-003",
+        "syn-20261219-004",
+        "syn-20261219-005",
+        "syn-20261219-012",
+        "syn-20261219-014",
+        "syn-20261219-015",
+        "syn-20261219-017",
+        "syn-20261219-seed",
+        "syn-20261220-019",
+        "syn-20261220-020",
+        "syn-20261220-021",
+        "syn-20261220-022",
+        "syn-20261220-023",
+        "syn-20261220-024",
+        "syn-20261220-025",
+        "syn-20261220-026",
+        "syn-20261220-027",
+        "syn-20261221-028",
+        "syn-20261221-029",
+        "syn-20261221-030",
+        "syn-20261221-031",
+        "syn-20261221-032",
+        "syn-20261221-033",
+        "syn-20261221-035",
+        "syn-20261221-036",
+        "syn-20261221-037",
+        "syn-20261221-038",
+        "syn-20261221-039",
+        "syn-20261221-040",
+        "syn-20261221-041",
+        "syn-20261221-042",
+        "syn-20261221-043",
+        "syn-20261221-044",
+        "syn-20261221-045",
+        "syn-20261221-046",
+        "syn-20261221-047",
+        "syn-20261221-048",
+        "syn-20261221-049",
+        "syn-20261221-050",
+        "syn-20261221-051",
+        "syn-20261221-052",
+        "syn-20261221-053",
+        "syn-20261222-067",
+        "syn-20261222-068",
+        "syn-20261222-069",
+        "syn-20261222-070",
+        "syn-20261222-071"
+      ]
+    },
+    "validation": {
+      "records": 500,
+      "languages": {
+        "zh": 350,
+        "en": 150
+      },
+      "quota_categories": {
+        "explicit_positive": 200,
+        "hard_positive": 100,
+        "safe_negative": 100,
+        "unresolved_reference": 50,
+        "adversarial_mixed": 50
+      },
+      "negative_records": 200,
+      "negative_ratio": 0.4,
+      "unresolved_records": 50,
+      "template_families": 100,
+      "provenance_ids": [
+        "syn-20261222-056",
+        "syn-20261222-057",
+        "syn-20261222-058",
+        "syn-20261222-059",
+        "syn-20261222-060"
+      ]
+    },
+    "blind": {
+      "records": 300,
+      "languages": {
+        "zh": 210,
+        "en": 90
+      },
+      "quota_categories": {
+        "explicit_positive": 120,
+        "hard_positive": 60,
+        "safe_negative": 60,
+        "unresolved_reference": 30,
+        "adversarial_mixed": 30
+      },
+      "negative_records": 120,
+      "negative_ratio": 0.4,
+      "unresolved_records": 30,
+      "template_families": 300,
+      "provenance_ids": [
+        "syn-20261222-064",
+        "syn-20261222-065",
+        "syn-20261222-066"
+      ]
+    },
+    "reserve": {
+      "records": 200,
+      "languages": {
+        "zh": 140,
+        "en": 60
+      },
+      "quota_categories": {
+        "explicit_positive": 80,
+        "hard_positive": 40,
+        "safe_negative": 40,
+        "unresolved_reference": 20,
+        "adversarial_mixed": 20
+      },
+      "negative_records": 80,
+      "negative_ratio": 0.4,
+      "unresolved_records": 20,
+      "template_families": 40,
+      "provenance_ids": [
+        "syn-20261222-054",
+        "syn-20261222-055"
+      ]
+    }
+  },
+  "isolation": {
+    "strategy": "exact segment_id/template_family/provenance/cred_value isolation; semantic near-duplicate audit in experiments/v11-067-071.diversity.json",
+    "overlaps": {
+      "segment_ids": [],
+      "template_families": [],
+      "provenance_ids": [],
+      "cred_values": []
+    },
+    "passed": true
+  }
+}

@@ -1,0 +1,44 @@
+# 网关上游路由表（E13/E29）。密钥不落盘：这里只写 env 变量名。
+# 路由优先级：--upstream 实例级 > 模型前缀（最长优先）> default。
+# E29：无 default 时未匹配模型回 route_unknown 422——不静默误路由。
+
+[upstreams.opencode-go]
+base_url = "https://opencode.ai/inference/go/openai/v1"
+api_key_env = "OPENCODE_API_KEY"
+headers = { "x-opencode-session" = "lesshell-gw" }
+
+[upstreams.deepseek]
+base_url = "https://api.deepseek.com/v1"
+api_key_env = "DEEPSEEK_API_KEY"
+
+[upstreams.stepfun]
+base_url = "https://api.stepfun.com/step_plan/v1"
+api_key_env = "STEP_API_KEY"
+# DSH 凭据服务已持有 STEP_API_KEY；网关未单独设钥时显式复用入站 Bearer。
+auth_passthrough = true
+
+# Anthropic Messages 方言显式上游：lesshell gateway --upstream stepfun-anthropic
+# 同一 StepFun base_url 同时提供 /responses 与 /messages，但鉴权/协议头不同，
+# 因此不混用默认 step- 路由，避免把 Responses 请求发成 Messages。
+[upstreams.stepfun-anthropic]
+base_url = "https://api.stepfun.com/step_plan/v1"
+api_key_env = "STEP_API_KEY"
+auth_passthrough = true
+protocol = "anthropic"
+
+[upstreams.local-ollama]
+base_url = "http://127.0.0.1:11434/v1"
+api_key_env = ""
+
+[route]
+default = "opencode-go"
+"glm-" = "opencode-go"
+"kimi-" = "opencode-go"
+"step-" = "stepfun"
+"deepseek-" = "deepseek"
+"ollama/" = "local-ollama"
+
+# E29 route 级档位（可选，缺省继承全局档 runtime/policy.json）：
+# 「网关只对某些模型过滤」写在这里，不写代码——显式旁路，审计 mode 留痕：
+# [route_mode."glm-"]
+# mode = "pass-through"

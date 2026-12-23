@@ -1,0 +1,10 @@
+{
+  "name": "sqlite_json",
+  "cmd": "sqlite3 -json /tmp/lessshell-l0-ag4jsykv/lab.db SELECT * FROM users;",
+  "tool": "sqlite3",
+  "version": "3.54.1 2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6alt1 (64-bit)",
+  "exit": 0,
+  "date": "2026-11-19T19:36:50",
+  "bytes": 226,
+  "note": ""
+}

@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-23T12:08:24",
+  "source": "fixtures/kali",
+  "mutations": [
+    {
+      "truth": "192.0.2.50",
+      "new": "10.99.7.3"
+    },
+    {
+      "truth": "52:54:00:00:00:01",
+      "new": "aa:bb:cc:dd:ee:01"
+    },
+    {
+      "truth": "192.0.2.55",
+      "new": "192.0.2.44"
+    },
+    {
+      "truth": "192.0.2.1",
+      "new": "192.0.2.1"
+    },
+    {
+      "truth": "kali",
+      "new": "system"
+    },
+    {
+      "truth": "user demoops",
+      "new": "user ab",
+      "text": "demoops",
+      "text_new": "ab",
+      "seed_value": "demoops",
+      "seed_new": "ab"
+    },
+    {
+      "truth": "demohost",
+      "new": "edge-01"
+    }
+  ]
+}

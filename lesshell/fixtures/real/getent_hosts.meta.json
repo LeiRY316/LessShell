@@ -1,0 +1,10 @@
+{
+  "name": "getent_hosts",
+  "cmd": "getent hosts",
+  "tool": "getent",
+  "version": "getent (GNU libc) 2.44",
+  "exit": 0,
+  "date": "2026-11-19T19:37:12",
+  "bytes": 177,
+  "note": ""
+}

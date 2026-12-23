@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/segment.schema.json",
+  "title": "M synthetic segment",
+  "type": "object",
+  "required": ["segment_id", "text", "spans", "meta"],
+  "additionalProperties": false,
+  "properties": {
+    "segment_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100000
+    },
+    "spans": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": ["id", "start", "end", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cred_trigger",
+              "cred_value",
+              "unresolved_reference"
+            ]
+          },
+          "trigger_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "cred_value"
+                }
+              },
+              "required": ["kind"]
+            },
+            "then": {
+              "required": ["trigger_id"]
+            },
+            "else": {
+              "not": {
+                "required": ["trigger_id"]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "language",
+        "source",
+        "template_family",
+        "scenario",
+        "difficulty",
+        "adversarial",
+        "has_secret",
+        "value_class"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "type": "string",
+          "enum": ["zh", "en"]
+        },
+        "source": {
+          "const": "synthetic"
+        },
+        "template_family": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "scenario": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["easy", "medium", "hard"]
+        },
+        "style": {
+          "type": "string",
+          "enum": [
+            "formal",
+            "colloquial",
+            "terse",
+            "verbose",
+            "code_like",
+            "log_like",
+            "mixed"
+          ]
+        },
+        "adversarial": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "has_secret": {
+          "type": "boolean",
+          "description": "Whether the text contains a concrete cred_value; unresolved-only records use false."
+        },
+        "value_class": {
+          "type": "string",
+          "enum": [
+            "none",
+            "password",
+            "token",
+            "api_key",
+            "secret",
+            "private_key",
+            "other"
+          ]
+        },
+        "quota_category": {
+          "type": "string",
+          "enum": [
+            "explicit_positive",
+            "hard_positive",
+            "safe_negative",
+            "unresolved_reference",
+            "adversarial_mixed"
+          ]
+        },
+        "batch_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "provenance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "prompt_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "generation_model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "compiler_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "generator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      }
+    }
+  }
+}

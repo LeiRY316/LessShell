@@ -1,0 +1,10 @@
+{
+  "name": "nmap_sn_segment",
+  "cmd": "nmap -sn 192.0.2.0/24",
+  "tool": "nmap",
+  "version": "Nmap version 7.99 ( https://nmap.org )",
+  "exit": 0,
+  "date": "2026-11-21T13:57:17",
+  "bytes": 419,
+  "note": ""
+}

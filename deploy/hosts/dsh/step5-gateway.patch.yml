@@ -1,0 +1,35 @@
+# DSH step-5 经 Less Shell 网关：Responses API + MCP 工具口。
+# 用法（不动正在运行的 GUI 服务，起独立 headless 实例）：
+#   STEP_API_KEY=placeholder dsh --profile headless \
+#     --patch deploy/hosts/dsh/step5-gateway.patch.yml "<任务文本>"
+# 网关需先启动：lesshell gateway --runtime !!js process.env.LESSHELL_RUNTIME || '/tmp/lesshell-mcp'
+- id: llm-pi-ai
+  name: '@deepseek-ai/dsh-llm-pi-ai'
+  config:
+    providers:
+      step:
+        apiKeyEnv: STEP_API_KEY
+        api: openai-responses
+        baseURL: http://127.0.0.1:8799/v1
+        models:
+          - id: step-5
+            name: step-5
+            contextWindow: 1024000
+            maxTokens: 64000
+- id: agent-default-model
+  name: '@deepseek-ai/dsh-agent-default-model'
+  config:
+    provider: step
+    model: step-5
+- insert:
+    - id: mcp-lesshell
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: lesshell
+        transport: stdio
+        command: !!js process.env.LESSHELL_PYTHON || '/usr/bin/python3'
+        args:
+          - !!js (process.env.LESSHELL_REPO || '/opt/lesshell') + '/lesshell/mcp_server.py'
+          - --runtime
+          - !!js process.env.LESSHELL_RUNTIME || '/tmp/lesshell-mcp'
+        toolCallTimeoutMs: 200000

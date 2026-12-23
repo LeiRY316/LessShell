@@ -1,0 +1,6 @@
+{
+ "name": "adv_anchor_noparen",
+ "case": "anchor_noparen",
+ "cat": "语义",
+ "note": "对抗合成样本：虚构真值，脱敏器未预知"
+}

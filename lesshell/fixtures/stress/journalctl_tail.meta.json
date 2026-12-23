@@ -1,0 +1,10 @@
+{
+  "name": "journalctl_tail",
+  "cmd": "journalctl -n 300 --no-pager",
+  "tool": "journalctl",
+  "version": "systemd 261 (261.2-1)",
+  "exit": 0,
+  "date": "2026-11-21T13:57:27",
+  "bytes": 29822,
+  "note": "[mutated stress 批，2026-11-23T12:08:24]"
+}

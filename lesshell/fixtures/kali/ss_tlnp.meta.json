@@ -1,0 +1,10 @@
+{
+  "name": "ss_tlnp",
+  "cmd": "ss -tlnp",
+  "tool": "ss",
+  "version": "ss utility, iproute2-7.1.0",
+  "exit": 0,
+  "date": "2026-11-21T13:57:42",
+  "bytes": 181,
+  "note": ""
+}

@@ -1,0 +1,10 @@
+{
+  "name": "ssh_err",
+  "cmd": "(synthetic)",
+  "tool": "synthetic",
+  "version": "-",
+  "exit": 0,
+  "date": "2026-11-23T12:08:24",
+  "bytes": 145,
+  "note": "对抗性合成：无点 user@host，不进 captured 统计"
+}

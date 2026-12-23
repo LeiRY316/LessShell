@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.DS_Store
+
+# Local runtime and secrets
+runtime/
+.env
+step.env
+*.log
+
+# Model weights are distributed through GitHub Releases.
+m/models/*/model.safetensors
+
+# Local agent/host integration
+.claude/
+.mcp.json

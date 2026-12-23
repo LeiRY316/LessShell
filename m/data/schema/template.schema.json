@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/template.schema.json",
+  "title": "M instantiable data template",
+  "type": "object",
+  "required": [
+    "template_id",
+    "language",
+    "scenario",
+    "style",
+    "quota_category",
+    "value_class",
+    "adversarial",
+    "text_template",
+    "slots",
+    "short"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "template_id": {"type": "string", "minLength": 1},
+    "language": {"type": "string", "enum": ["zh", "en"]},
+    "scenario": {"type": "string", "minLength": 1},
+    "style": {"type": "string", "minLength": 1},
+    "quota_category": {
+      "type": "string",
+      "enum": ["explicit_positive", "hard_positive", "safe_negative", "unresolved_reference", "adversarial_mixed"]
+    },
+    "value_class": {
+      "type": "string",
+      "enum": ["none", "password", "token", "api_key", "secret", "private_key", "other"]
+    },
+    "adversarial": {"type": "array", "items": {"type": "string"}},
+    "text_template": {"type": "string", "minLength": 1},
+    "trigger": {"type": "string", "minLength": 1},
+    "reference": {"type": "string", "minLength": 1},
+    "slots": {"type": "integer", "minimum": 1},
+    "short": {"type": "boolean"}
+  }
+}

@@ -1,0 +1,29 @@
+# E23 · headless 探针 overlay：LLM 走 8799 网关（文本口）+ mcp-lesshell（工具口）。
+# 用法（不动正在跑的 GUI 服务，起独立 DSH 实例验证全链）：
+#   OPENCODE_GO_API_KEY=placeholder dsh --profile headless \
+#     --patch deploy/hosts/dsh/headless-probe.patch.yml "<任务文本>"
+# 注：headless 实例不吃 DSH credentials service，占位钥匙必须有（网关不校验入站钥匙）。
+- id: llm-pi-ai
+  name: '@deepseek-ai/dsh-llm-pi-ai'
+  config:
+    providers:
+      opencode-go:
+        apiKeyEnv: OPENCODE_GO_API_KEY
+        baseURL: http://127.0.0.1:8799/v1
+- id: agent-default-model
+  name: '@deepseek-ai/dsh-agent-default-model'
+  config:
+    provider: opencode-go
+    model: glm-5.3-flash # E24 测试模型
+- insert:
+    - id: mcp-lesshell
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: lesshell
+        transport: stdio
+        command: !!js process.env.LESSHELL_PYTHON || '/usr/bin/python3'
+        args:
+          - !!js (process.env.LESSHELL_REPO || '/opt/lesshell') + '/lesshell/mcp_server.py'
+          - --runtime
+          - !!js process.env.LESSHELL_RUNTIME || '/tmp/lesshell-mcp'
+        toolCallTimeoutMs: 200000

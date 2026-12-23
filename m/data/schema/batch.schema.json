@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/batch.schema.json",
+  "title": "M synthetic batch manifest",
+  "type": "object",
+  "required": [
+    "batch_id",
+    "count",
+    "quotas",
+    "generated_file",
+    "status",
+    "created_by"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "batch_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{2,127}$"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "quotas": {
+      "type": "object",
+      "required": [
+        "explicit_positive",
+        "hard_positive",
+        "safe_negative",
+        "unresolved_reference",
+        "adversarial_mixed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "explicit_positive": {"type": "integer", "minimum": 0},
+        "hard_positive": {"type": "integer", "minimum": 0},
+        "safe_negative": {"type": "integer", "minimum": 0},
+        "unresolved_reference": {"type": "integer", "minimum": 0},
+        "adversarial_mixed": {"type": "integer", "minimum": 0}
+      }
+    },
+    "generated_file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "annotation_file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation_mode": {
+      "type": "string",
+      "enum": ["direct", "annotations", "templates"]
+    },
+    "template_file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "diversity_plan_file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revised_file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revised_annotation_file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation_model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "coverage_targets": {
+      "type": "object",
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    },
+    "diversity": {
+      "type": "object",
+      "required": [
+        "min_template_families",
+        "max_template_family_ratio",
+        "min_languages",
+        "min_scenarios",
+        "min_styles",
+        "min_value_classes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "min_template_families": {"type": "integer", "minimum": 1},
+        "max_template_family_ratio": {"type": "number", "minimum": 0, "maximum": 1},
+        "min_languages": {"type": "integer", "minimum": 1},
+        "min_scenarios": {"type": "integer", "minimum": 1},
+        "min_styles": {"type": "integer", "minimum": 1},
+        "min_value_classes": {"type": "integer", "minimum": 1},
+        "prior_batch": {"type": "string", "minLength": 1},
+        "max_prior_template_overlap_ratio": {"type": "number", "minimum": 0, "maximum": 1},
+        "language_targets": {
+          "type": "object",
+          "required": ["zh", "en"],
+          "additionalProperties": false,
+          "properties": {
+            "zh": {"type": "number", "minimum": 0, "maximum": 1},
+            "en": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["generated", "revised", "validated", "accepted", "rejected"]
+    },
+    "created_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 4000
+    }
+  }
+}
