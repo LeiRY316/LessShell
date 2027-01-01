@@ -26,3 +26,4 @@ m/models/*/model.safetensors
 reports/
 reviews_dp.md
 .workbuddy/
+.alma/
