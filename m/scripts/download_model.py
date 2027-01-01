@@ -3,23 +3,26 @@
 
 权重通过 GitHub Release 分发，不进入 Git 历史。示例：
     python3 m/scripts/download_model.py \
-        --url https://github.com/<owner>/<repo>/releases/download/v11/model.safetensors
+        --url https://github.com/LeiRY316/LessShell/releases/download/v0.2.0/model.safetensors
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
 import sys
 import tempfile
+import urllib.error
 import urllib.request
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MODEL = ROOT / "models" / "mdeberta-baseline-sgd-weighted-20261222-v11"
 MAX_BYTES = 2 * 1024 * 1024 * 1024
+DEFAULT_URL = "https://github.com/LeiRY316/LessShell/releases/download/v0.2.0/model.safetensors"
 
 
 def sha256(path: Path) -> str:
@@ -89,6 +92,11 @@ def download(url: str, model_dir: Path) -> int:
         os.replace(temporary, target)
         print(f"[OK] 模型已下载并校验：{target}")
         return 0
+    except urllib.error.HTTPError as exc:
+        raise SystemExit(
+            f"下载失败：HTTP {exc.code} {url}；请确认 GitHub Release 已公开并上传 model.safetensors。")
+    except (urllib.error.URLError, http.client.HTTPException, OSError) as exc:
+        raise SystemExit(f"下载失败：{getattr(exc, 'reason', exc)}；请检查网络或 Release 地址。")
     finally:
         try:
             temporary.unlink()
@@ -98,7 +106,7 @@ def download(url: str, model_dir: Path) -> int:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="下载并校验 Less Shell v11 模型权重")
-    parser.add_argument("--url", default=os.environ.get("LESSHELL_MODEL_URL"),
+    parser.add_argument("--url", default=os.environ.get("LESSHELL_MODEL_URL", DEFAULT_URL),
                         help="GitHub Release 权重地址；也可设置 LESSHELL_MODEL_URL")
     parser.add_argument("--model-dir", type=Path, default=DEFAULT_MODEL)
     parser.add_argument("--check", action="store_true", help="只校验现有文件，不下载")

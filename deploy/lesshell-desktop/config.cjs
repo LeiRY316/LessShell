@@ -3,6 +3,7 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const { spawnSync } = require("child_process");
 
 const SCHEMA_VERSION = 1;
 const DEFAULT_PROFILE_NAME = "本地 M · 默认";
@@ -23,15 +24,28 @@ function isFile(target) {
   }
 }
 
+function pythonHasMDeps(pythonPath) {
+  const code = "import importlib.util,sys; sys.exit(0 if importlib.util.find_spec('torch') and importlib.util.find_spec('transformers') else 1)";
+  const result = spawnSync(pythonPath, ["-I", "-c", code], {
+    timeout: 10000,
+    encoding: "utf8",
+  });
+  return result.status === 0;
+}
+
+function dataDir() {
+  return path.join(os.homedir(), ".local/share/lesshell-desktop");
+}
+
 function findMRoot() {
   const explicit = process.env.LESSHELL_M_ROOT;
   if (explicit) return path.resolve(expandHome(explicit));
 
   const candidates = [
+    process.env.LESSHELL_REPO ? path.resolve(expandHome(process.env.LESSHELL_REPO)) : null,
     path.resolve(__dirname, "../.."),
-    path.join(os.homedir(), "Projects/LessShell"),
-    path.join(os.homedir(), "Projects"),
-  ];
+    dataDir(),
+  ].filter(Boolean);
   const hasMSource = root => ["m", "M"].some(name =>
     isDirectory(path.join(root, name, "src", "m_data")));
   const mName = root => isDirectory(path.join(root, "m", "src", "m_data")) ? "m" : "M";
@@ -42,7 +56,7 @@ function findMRoot() {
     if (hasMSource(current)) return path.join(current, mName(current));
     if (path.dirname(current) === current) break;
   }
-  return path.join(os.homedir(), "Projects/LessShell/m");
+  return path.join(dataDir(), "m");
 }
 
 function expandHome(value) {
@@ -54,12 +68,16 @@ function expandHome(value) {
 
 function defaultConfig() {
   const mRoot = findMRoot();
+  const sourcePython = path.join(mRoot, ".venv/bin/python");
+  const pythonPath = process.env.LESSHELL_M_PYTHON
+    ? path.resolve(expandHome(process.env.LESSHELL_M_PYTHON))
+    : isFile(sourcePython) ? sourcePython : path.join(dataDir(), "venv/bin/python");
   return {
     schemaVersion: SCHEMA_VERSION,
     profileName: DEFAULT_PROFILE_NAME,
     backend: "local",
     modelPath: path.join(mRoot, "models/mdeberta-baseline-sgd-weighted-20261222-v11"),
-    pythonPath: path.join(mRoot, ".venv/bin/python"),
+    pythonPath,
     timeout: 5,
     maxLength: 384,
     overlap: 64,
@@ -153,12 +171,17 @@ function validateConfig(input, { checkPaths = true } = {}) {
   if (errors.length === 0 && checkPaths && config.backend === "local") {
     if (!isDirectory(config.modelPath)) {
       errors.push(`模型目录不存在：${config.modelPath}`);
+    } else if (!isFile(path.join(config.modelPath, "model.safetensors"))) {
+      errors.push(`模型权重不存在：${path.join(config.modelPath, "model.safetensors")}`);
     }
     if (!isFile(config.pythonPath)) {
       errors.push(`Python 解释器不存在：${config.pythonPath}`);
     } else {
       try {
         fs.accessSync(config.pythonPath, fs.constants.X_OK);
+        if (!pythonHasMDeps(config.pythonPath)) {
+          errors.push("Python 缺少 torch/transformers；请运行 install.sh --with-m cpu 或 --with-m cuda128");
+        }
       } catch {
         errors.push(`Python 解释器不可执行：${config.pythonPath}`);
       }

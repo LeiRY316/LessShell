@@ -23,6 +23,7 @@ import atexit
 import hashlib
 import json
 import os
+import secrets
 import sys
 import time
 
@@ -30,6 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import errors  # noqa: E402
+import audit_log  # noqa: E402
 import kernel  # noqa: E402
 import pipeline  # noqa: E402
 import rules  # noqa: E402
@@ -45,7 +47,7 @@ def _mask_text_shared(table, text, target):
     """用户发言净化：走同一套规则与同一张表——发言里的真值成符号，后续 exec 可直接用。"""
     return rules.mask_text(text, table, target)
 
-SERVER_INFO = {"name": "lessshell", "version": "0.1.0"}
+SERVER_INFO = {"name": "lessshell", "version": "0.2.0"}
 # （E30 复核二）SYMBOL_IN_DESC 已删：零调用点的死代码，且仍是 E30 前的 \b 模式
 # ——与主正则不一致只会误导后来人。
 
@@ -60,7 +62,10 @@ class Server:
             raise ValueError("unknown session mode: " + str(session_mode))
         if session_mode == "transport" and not transport_session_id:
             raise ValueError("transport session mode requires a host session id")
-        os.makedirs(runtime, exist_ok=True)
+        os.makedirs(runtime, mode=0o700, exist_ok=True)
+        if not os.environ.get("VAULT_PASS"):
+            print("[security] VAULT_PASS 未设置：vault 将以明文 JSON 保存（文件权限 0600）。",
+                  file=sys.stderr)
         self.exec_timeout = float(exec_timeout)
         if self.exec_timeout <= 0:
             raise ValueError("exec_timeout must be positive")
@@ -68,7 +73,7 @@ class Server:
         self.transport_session_id = transport_session_id
         self.runtime = runtime
         vault = os.path.join(runtime, "vault.json")
-        secret = os.environ.get("LESSHELL_SECRET") or sym.DEFAULT_SECRET
+        secret = sym.resolve_secret(runtime)
         if os.path.isfile(vault):
             # 跨重启：会话中登记过的值（跨形态反哺的来源）要活着
             self.table = sym.SymbolTable.load(secret, vault)
@@ -98,11 +103,11 @@ class Server:
             self.table.reload()
         except Exception as exc:  # noqa: BLE001
             try:
-                with open(self.mcp_audit, "a", encoding="utf-8") as fh:
-                    fh.write(json.dumps({"ts": round(time.time(), 3),
-                                         "error": "vault_reload",
-                                         "type": type(exc).__name__[:40]},
-                                        ensure_ascii=False) + "\n")
+                audit_log.append_private_jsonl(self.mcp_audit, {
+                    "ts": round(time.time(), 3),
+                    "error": "vault_reload",
+                    "type": type(exc).__name__[:40],
+                })
             except OSError:
                 pass
 
@@ -199,8 +204,7 @@ class Server:
             record["error"] = error
         if path is not None:
             record["path"] = path
-        with open(self.mcp_audit, "a", encoding="utf-8") as fh:
-            fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+        audit_log.append_private_jsonl(self.mcp_audit, record)
 
     # ---------- 协议层 ----------
     def tool_spec(self):
@@ -289,10 +293,9 @@ class Server:
         return rows
 
     def console_log(self, action, detail):
-        with open(os.path.join(self.core.runtime_dir, "console_edit.log"), "a",
-                  encoding="utf-8") as fh:
-            fh.write(json.dumps({"ts": round(time.time(), 3), "action": action,
-                                 **detail}, ensure_ascii=False) + "\n")
+        audit_log.append_private_jsonl(
+            os.path.join(self.core.runtime_dir, "console_edit.log"),
+            {"ts": round(time.time(), 3), "action": action, **detail})
 
 
     def handle(self, msg):
@@ -384,17 +387,24 @@ class Server:
         self._identity_audit(target, args)
 
 
-def start_console(server, port):
-    """操作员 HTTP：看表 / 增删。真相只出现在本机回环——B 永远碰不到这里。"""
+def start_console(server, port, token=None):
+    """操作员 HTTP：看表 / 增删。真相只出现在本机回环，且必须携带随机 token。"""
+    import hmac
     import threading
     import urllib.parse
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    token = token or secrets.token_urlsafe(32)
+    token_path = os.path.join(server.runtime, "console_token.json")
+    audit_log.write_private_json(token_path, {"token": token})
+    print("[console] operator token file: %s" % token_path, file=sys.stderr)
 
     def reply(handler, status, payload):
         body = json.dumps(payload, ensure_ascii=False).encode()
         handler.send_response(status)
         handler.send_header("Content-Type", "application/json; charset=utf-8")
         handler.send_header("Content-Length", str(len(body)))
+        handler.send_header("Cache-Control", "no-store")
         handler.end_headers()
         handler.wfile.write(body)
 
@@ -402,7 +412,49 @@ def start_console(server, port):
         def log_message(self, *args):
             pass
 
+        def _host_ok(self):
+            host = self.headers.get("Host", "")
+            try:
+                parsed = urllib.parse.urlsplit("//" + host)
+                port = parsed.port or (443 if parsed.scheme == "https" else 80)
+            except ValueError:
+                return False
+            return (parsed.hostname in {"127.0.0.1", "localhost", "::1"}
+                    and port == self.server.server_address[1])
+
+        def _authorized(self):
+            if not self._host_ok():
+                reply(self, 403, {"error": "host_rejected"})
+                return False
+            supplied = self.headers.get("X-Lesshell-Operator-Token", "")
+            if not supplied or not hmac.compare_digest(token, supplied):
+                reply(self, 403, {"error": "operator_token_required"})
+                return False
+            if self.command == "POST":
+                content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+                if content_type != "application/json":
+                    reply(self, 415, {"error": "json_required"})
+                    return False
+                origin = self.headers.get("Origin")
+                if origin:
+                    try:
+                        parsed = urllib.parse.urlsplit(origin)
+                        request_host = urllib.parse.urlsplit(
+                            "//" + self.headers.get("Host", "")).hostname
+                        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+                    except ValueError:
+                        parsed, port = None, -1
+                    if (not parsed or parsed.scheme != "http"
+                            or parsed.hostname != request_host
+                            or parsed.hostname not in {"127.0.0.1", "localhost", "::1"}
+                            or port != self.server.server_address[1]):
+                        reply(self, 403, {"error": "origin_rejected"})
+                        return False
+            return True
+
         def do_GET(self):
+            if not self._authorized():
+                return
             parsed = urllib.parse.urlparse(self.path)
             if parsed.path == "/table":
                 params = urllib.parse.parse_qs(parsed.query)
@@ -414,6 +466,8 @@ def start_console(server, port):
             reply(self, 404, {"error": "not found"})
 
         def do_POST(self):
+            if not self._authorized():
+                return
             path = urllib.parse.urlparse(self.path).path
             length = int(self.headers.get("Content-Length", "0"))
             try:
@@ -441,7 +495,9 @@ def start_console(server, port):
                     return
                 symbol = server.table.allocate(target, kind, value)
                 server.console_log("add", {"target": target, "kind": kind,
-                                            "symbol": symbol, "value": value})
+                                            "symbol": symbol,
+                                            "value_sha256": hashlib.sha256(
+                                                str(value).encode("utf-8", "replace")).hexdigest()[:16]})
             elif action == "delete":
                 symbol = req.get("symbol")
                 if not symbol or not server.table.remove(target, symbol):
@@ -455,13 +511,14 @@ def start_console(server, port):
             reply(self, 200, {"target": target, "rows": server.table_rows(target)})
 
     httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    httpd.operator_token = token
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--entry", default=None, help="入口目标（真值 IP/主机名，预分配符号）")
-    ap.add_argument("--runtime", default="/tmp/lessshell-mcp")
+    ap.add_argument("--runtime", default=os.environ.get("LESSHELL_RUNTIME", "/tmp/lesshell-mcp"))
     ap.add_argument("--target", default="default", help="入口符号所属作业域")
     ap.add_argument("--profile", choices=("legacy", "read-only"), default="legacy",
                     help="执行策略 Profile；read-only 只允许侦察/查询")
@@ -478,7 +535,9 @@ def main():
     ap.add_argument("--exec-timeout", type=float, default=180,
                     help="单次 exec 整条管道总预算秒数；默认 180")
     ap.add_argument("--console-port", type=int, default=0,
-                    help="操作员通道端口（0=不开；只绑 127.0.0.1，看表/增删）")
+                    help="操作员通道端口（0=不开；只绑 127.0.0.1，需 token）")
+    ap.add_argument("--console-token", default=os.environ.get("LESSHELL_CONSOLE_TOKEN"),
+                    help="操作员通道 token；默认写 runtime/console_token.json")
     opts = ap.parse_args()
 
     if opts.session_mode == "transport" and not opts.session_id:
@@ -489,7 +548,7 @@ def main():
                     session_mode=opts.session_mode, transport_session_id=opts.session_id)
     if opts.console_port > 0:
         try:
-            start_console(server, opts.console_port)
+            start_console(server, opts.console_port, token=opts.console_token)
         except OSError as exc:  # 端口被占（主净化器已开控制台）：不开就是，别死
             print("[console] 端口 %d 不可用：%s" % (opts.console_port, exc), file=sys.stderr)
 
@@ -507,7 +566,8 @@ def main():
                 reply = server.handle(msg)
             except Exception as exc:  # noqa: BLE001
                 reply = {"jsonrpc": "2.0", "id": msg.get("id"),
-                         "error": {"code": -32603, "message": "internal: " + str(exc)[:120]}}
+                         "error": {"code": -32603, "message": "internal error",
+                                   "data": {"type": type(exc).__name__[:40]}}}
         if reply is not None:
             sys.stdout.write(json.dumps(reply, ensure_ascii=False) + "\n")
             sys.stdout.flush()

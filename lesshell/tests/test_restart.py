@@ -7,6 +7,7 @@
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -36,12 +37,22 @@ class BatonRestartTest(unittest.TestCase):
     def tearDown(self):
         subprocess.run(["pkill", "-f", "--", MARKER], check=False)
 
+    def _operator_token(self):
+        with urllib.request.urlopen(
+                "http://127.0.0.1:%d/" % UI_PORT, timeout=2) as response:
+            page = response.read().decode("utf-8")
+        match = re.search(r'<meta name="lesshell-operator-token" content="([^"]+)"', page)
+        self.assertIsNotNone(match, "operator token missing from UI page")
+        return match.group(1)
+
     def _wait_state(self, timeout=30.0):
         deadline = time.time() + timeout
         while time.time() < deadline:
             try:
-                with urllib.request.urlopen(
-                        "http://127.0.0.1:%d/api/state" % UI_PORT, timeout=2) as r:
+                req = urllib.request.Request(
+                    "http://127.0.0.1:%d/api/state" % UI_PORT,
+                    headers={"x-lesshell-operator-token": self._operator_token()})
+                with urllib.request.urlopen(req, timeout=2) as r:
                     return json.load(r)
             except Exception:
                 time.sleep(0.25)
@@ -53,7 +64,8 @@ class BatonRestartTest(unittest.TestCase):
 
         req = urllib.request.Request(
             "http://127.0.0.1:%d/api/restart" % UI_PORT, data=b"{}",
-            headers={"content-type": "application/json"})
+            headers={"content-type": "application/json",
+                     "x-lesshell-operator-token": self._operator_token()})
         with urllib.request.urlopen(req, timeout=5) as r:
             self.assertEqual(json.load(r), {"restarting": True})
 

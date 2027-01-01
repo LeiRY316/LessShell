@@ -213,6 +213,7 @@ class TestDeleteNoResurrect(unittest.TestCase):
         ui.table = t
         ui.m_backend = None
         ui.sessions = store
+        ui.operator_token = "test-operator-token"
         threading.Thread(target=ui.serve_forever, daemon=True).start()
         self.addCleanup(ui.shutdown)
         self.addCleanup(ui.server_close)

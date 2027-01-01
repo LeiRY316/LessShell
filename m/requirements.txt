@@ -1,5 +1,9 @@
-# PyTorch 请先按 README 从 CUDA 索引安装：
-# uv pip install torch --index-url https://download.pytorch.org/whl/cu128
+# 桌面安装请使用 deploy/lesshell-desktop/install.sh --with-m cpu|cuda128。
+# 源码运行请先按 README 从 CPU 或 CUDA 索引安装 PyTorch。
+# CPU:
+#   m/.venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
+# CUDA 12.8 示例:
+#   m/.venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cu128
 
 transformers>=5.0
 datasets>=3.0

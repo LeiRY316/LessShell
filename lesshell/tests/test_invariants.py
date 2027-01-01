@@ -724,7 +724,8 @@ class TestL4Admission(Base):
         self.assertTrue(any("l4: 准入 1/1" in n for n in notes))
         log = open(os.path.join(self.tmp, "l4_admission.jsonl"),
                   encoding="utf-8").read()
-        self.assertIn("172819221", log)                 # 闸门①：准入留痕
+        self.assertNotIn("172819221", log)             # 审计不得落原始真值
+        self.assertIn('"value_sha256":', log)
         self.assertIn('"confidence": "high"', log)
 
     def test_l4_low_confidence_stays_raw(self):
@@ -757,7 +758,7 @@ class TestL4Admission(Base):
 # ============================================================================
 # E3 · 六条不变量正式编目
 #
-# 每条一个 TestInvariantN_* 类；编号/标题/债在 demo/invariants.py 单点维护。
+# 每条一个 TestInvariantN_* 类；编号/标题/债在 lesshell/invariants.py 单点维护。
 # 过滤运行：python3 run_invariants.py 1 3 5
 # 这些类是最小验收面（核心性质各一条锁），完整回归仍在上面 88 断言里。
 # ============================================================================

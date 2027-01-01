@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import re
+import secrets
 import shlex
 import shutil
 import subprocess
@@ -125,7 +126,7 @@ def render_mcp_overlay(wrapper):
     args:
       - %s
     env:
-      LESSHELL_SECRET: !!js process.env.LESSHELL_SECRET || 'lesshell-gateway-secret'
+      LESSHELL_SECRET: !!js process.env.LESSHELL_SECRET
     toolCallTimeoutMs: 200000
 """ % (json.dumps(sys.executable), json.dumps(wrapper))
     return text
@@ -255,10 +256,11 @@ def main(argv=None):
 
     report = {"status": "fail", "probes": {}, "tool_names": [],
               "overlay_sha256": sha256_file(OVERLAY)}
+    probe_secret = secrets.token_urlsafe(32)
     env = dict(os.environ)
     env.update({"OPENCODE_API_KEY": "probe", "M_BASE_URL": "", "LESSHELL_DSH_API_KEY": "probe",
                 "LESSHELL_REPO": REPO, "LESSHELL_PYTHON": sys.executable,
-                "LESSHELL_SECRET": sym.DEFAULT_SECRET,
+                "LESSHELL_SECRET": probe_secret,
                 "LESSHELL_GATEWAY_URL": "http://127.0.0.1:%d/v1" % opts.port,
                 "LESSHELL_UPSTREAM_CONFIG": os.path.join(tempfile.gettempdir(),
                                                          "lesshell-no-upstreams.toml")})
@@ -282,7 +284,7 @@ def main(argv=None):
             report["tool_endpoint"] = opts.kali_name
             report["tool_command"] = opts.kali_command
             report["active_overlay_sha256"] = sha256_file(active_overlay)
-        table = sym.SymbolTable(sym.DEFAULT_SECRET, os.path.join(runtime, "vault.json"))
+        table = sym.SymbolTable(probe_secret, os.path.join(runtime, "vault.json"))
         symbol = table.allocate(TARGET, "host", CANARY)
         table.save()
 

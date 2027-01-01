@@ -23,7 +23,7 @@ const {
 } = require("./config.cjs");
 
 const DEFAULT_CONSOLE = "http://127.0.0.1:8800";
-const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost"]);
 let consoleConfigError = null;
 let CONSOLE = DEFAULT_CONSOLE;
 try {
@@ -31,9 +31,10 @@ try {
   if (parsed.protocol !== "http:" || !LOOPBACK_HOSTS.has(parsed.hostname)
       || parsed.username || parsed.password || parsed.pathname !== "/"
       || parsed.search || parsed.hash) {
-    throw new Error("仅允许 http://127.0.0.1、http://localhost 或 http://[::1] 的回环地址");
+    throw new Error("仅允许 http://127.0.0.1 或 http://localhost 的回环地址");
   }
-  CONSOLE = parsed.origin;
+  const connectHost = parsed.hostname === "localhost" ? "127.0.0.1" : parsed.hostname;
+  CONSOLE = `http://${connectHost}:${parsed.port || 80}`;
 } catch (error) {
   consoleConfigError = `LESSHELL_UI_URL 无效：${error.message}`;
 }
@@ -62,26 +63,58 @@ function delay(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+function executableFile(candidate) {
+  try {
+    if (!fs.statSync(candidate).isFile()) return false;
+    fs.accessSync(candidate, fs.constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function pathCandidates(command) {
+  return String(process.env.PATH || "").split(path.delimiter).filter(Boolean)
+    .map(directory => path.join(directory, command));
+}
+
 function lesshellBin() {
+  const repo = process.env.LESSHELL_REPO
+    ? path.resolve(process.env.LESSHELL_REPO.replace(/^~(?=$|\/)/, os.homedir()))
+    : null;
   const candidates = [
     process.env.LESSHELL_BIN,
-    path.join(os.homedir(), "Projects/LessShell/.venv/bin/lesshell"),
+    path.join(DATA_DIR, "venv/bin/lesshell"),
+    repo ? path.join(repo, ".venv/bin/lesshell") : null,
+    path.resolve(__dirname, "../../.venv/bin/lesshell"),
     path.join(os.homedir(), ".local/bin/lesshell"),
+    ...pathCandidates("lesshell"),
   ].filter(Boolean);
-  return candidates.find(candidate => {
-    try { return fs.statSync(candidate).isFile(); } catch { return false; }
-  }) || candidates[0];
+  return candidates.find(executableFile) || candidates[0];
 }
 
 function projectRoot() {
   const explicit = process.env.LESSHELL_PROJECT_ROOT;
-  if (explicit) return path.resolve(explicit);
+  if (explicit) return path.resolve(
+    explicit === "~" ? os.homedir() : explicit.replace(/^~(?=$|\/)/, os.homedir()));
   const candidates = [
+    process.env.LESSHELL_PROJECT_ROOT,
+    process.env.LESSHELL_REPO,
     path.resolve(__dirname, "../.."),
-    path.join(os.homedir(), "Projects/LessShell"),
-  ];
-  return candidates.find(candidate => fs.existsSync(path.join(candidate, "demo", "cli.py")))
-    || os.homedir();
+  ].filter(Boolean).map(candidate => path.resolve(
+    candidate === "~" ? os.homedir() : candidate.replace(/^~(?=$|\/)/, os.homedir())));
+  return candidates.find(candidate => fs.existsSync(path.join(candidate, "lesshell", "cli.py")))
+    || DATA_DIR;
+}
+
+function runtimeDir() {
+  const explicit = process.env.LESSHELL_RUNTIME;
+  if (explicit) {
+    const expanded = explicit === "~" ? os.homedir()
+      : explicit.replace(/^~(?=$|\/)/, os.homedir());
+    return path.resolve(expanded);
+  }
+  return path.join(DATA_DIR, "runtime");
 }
 
 function ensureDataDir() {
@@ -158,38 +191,38 @@ function signalGateway(pid, signal) {
   }
 }
 
-function probeGateway(timeoutMs = 800) {
-  if (consoleConfigError) return Promise.resolve({ up: false, state: null });
-  return new Promise(resolve => {
-    let settled = false;
-    const finish = value => {
-      if (settled) return;
-      settled = true;
-      resolve(value);
-    };
-    try {
-      const req = http.get(`${CONSOLE}/api/state`, res => {
-        let body = "";
-        res.setEncoding("utf8");
-        res.on("data", chunk => {
-          body += chunk;
-          if (body.length > 65536) req.destroy(new Error("state too large"));
-        });
-        res.on("end", () => {
-          if (res.statusCode !== 200) return finish({ up: false, state: null });
-          try {
-            finish({ up: true, state: JSON.parse(body) });
-          } catch {
-            finish({ up: false, state: null });
-          }
-        });
+function httpText(url, timeoutMs = 800, headers = {}) {
+  return new Promise((resolve, reject) => {
+    const req = http.get(url, { headers }, res => {
+      let body = "";
+      res.setEncoding("utf8");
+      res.on("data", chunk => {
+        body += chunk;
+        if (body.length > 1024 * 1024) req.destroy(new Error("response too large"));
       });
-      req.setTimeout(timeoutMs, () => req.destroy(new Error("timeout")));
-      req.on("error", () => finish({ up: false, state: null }));
-    } catch {
-      finish({ up: false, state: null });
-    }
+      res.on("end", () => resolve({ status: res.statusCode || 0, body }));
+      res.on("error", reject);
+    });
+    req.setTimeout(timeoutMs, () => req.destroy(new Error("timeout")));
+    req.on("error", reject);
   });
+}
+
+async function probeGateway(timeoutMs = 800) {
+  if (consoleConfigError) return { up: false, state: null };
+  try {
+    const page = await httpText(`${CONSOLE}/`, timeoutMs);
+    if (page.status !== 200) return { up: false, state: null };
+    const match = page.body.match(/<meta\s+name="lesshell-operator-token"\s+content="([^"]+)"/i);
+    if (!match) return { up: false, state: null };
+    const response = await httpText(`${CONSOLE}/api/state`, timeoutMs, {
+      "x-lesshell-operator-token": match[1],
+    });
+    if (response.status !== 200) return { up: false, state: null };
+    return { up: true, state: JSON.parse(response.body) };
+  } catch {
+    return { up: false, state: null };
+  }
 }
 
 async function waitForGateway(timeoutMs = 25000, child = null) {
@@ -340,6 +373,7 @@ async function startGateway() {
 
   ensureDataDir();
   const args = buildGatewayArgs(config);
+  args.push("--runtime", runtimeDir());
   const logFd = fs.openSync(LOG_FILE, "a", 0o600);
   fs.writeSync(logFd, `\n--- desktop spawn ${new Date().toISOString()} ${JSON.stringify(args)}\n`);
   setGatewayStatus({

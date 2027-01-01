@@ -4,6 +4,6 @@
   "version": "0.2.0",
   "description": "Less Shell 本地安全工作台：独立网关生命周期、操作员控制台与本地 M 模型配置",
   "main": "main.js",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "private": true
 }

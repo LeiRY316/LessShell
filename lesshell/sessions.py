@@ -19,6 +19,7 @@ import secrets
 import threading
 import time
 
+import audit_log  # noqa: E402
 import pipeline      # 受限 YAML 行内值解析复用（formats.yaml 同一套）
 
 _ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"
@@ -229,15 +230,10 @@ class SessionStore:
             self._by_code[s["code"]] = key
 
     def _save(self):
-        """E30：锁内快照 + tmp 带 pid——固定 `.tmp` 名在并发下先完成者把文件
-        replace 走、后完成者 FileNotFoundError（实测 421 次/1200）。"""
+        """E30：锁内快照 + 原子替换；会话账本只允许当前用户读取。"""
         with self._lock:
             snapshot = {k: dict(s) for k, s in self._sessions.items()}
-            os.makedirs(os.path.dirname(self._path) or ".", exist_ok=True)
-            tmp = "%s.tmp.%d" % (self._path, os.getpid())
-            with open(tmp, "w", encoding="utf-8") as fh:
-                json.dump({"sessions": snapshot}, fh, ensure_ascii=False, indent=1)
-            os.replace(tmp, self._path)   # 原子替换：半截账本不可见
+            audit_log.write_private_json(self._path, {"sessions": snapshot})
 
     # ---------- 查询 ----------
     def ensure(self, payload, project=None, dsh_session_id=None) -> dict:

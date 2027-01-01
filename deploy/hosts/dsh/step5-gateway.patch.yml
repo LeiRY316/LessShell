@@ -21,9 +21,11 @@
   config:
     provider: step
     model: step-5
+- id: mcp-lesshell
+  disabled: true
 - insert:
-    - id: mcp-lesshell
-      name: '@deepseek-ai/dsh-mcp-client'
+    - id: lesshell-session-client
+      name: ./lesshell-session-client/index.mjs
       config:
         serverName: lesshell
         transport: stdio
@@ -32,4 +34,17 @@
           - !!js (process.env.LESSHELL_REPO || '/opt/lesshell') + '/lesshell/mcp_server.py'
           - --runtime
           - !!js process.env.LESSHELL_RUNTIME || '/tmp/lesshell-mcp'
+          - --profile
+          - read-only
+          - --read-root
+          - !!js process.env.LESSHELL_REPO || '/opt/lesshell'
+          - --max-output
+          - '8388608'
+          - --exec-timeout
+          - '180'
+          - --session-mode
+          - transport
+        env:
+          # 与网关显式共享密钥；不要回退到公开常量。
+          LESSHELL_SECRET: !!js process.env.LESSHELL_SECRET
         toolCallTimeoutMs: 200000

@@ -21,3 +21,8 @@ m/models/*/model.safetensors
 # Local agent/host integration
 .claude/
 .mcp.json
+
+# Internal review notes and agent scratch work
+reports/
+reviews_dp.md
+.workbuddy/

@@ -11,7 +11,7 @@
       config:
         serverName: lesshell
         transport: stdio
-        # venv 为 editable 安装：demo/ 即生效代码；绝对路径避开 PATH 差异
+        # venv 为 editable 安装：lesshell/ 即生效代码；绝对路径避开 PATH 差异
         command: !!js process.env.LESSHELL_PYTHON || '/usr/bin/python3'
         args:
           - !!js (process.env.LESSHELL_REPO || '/opt/lesshell') + '/lesshell/mcp_server.py'

@@ -29,6 +29,7 @@ import sym  # noqa: E402
 
 IP = "10.20.0.10"
 PASS = "S3cr3t!2026"
+OPERATOR_TOKEN = "test-operator-token"
 
 
 class MockUp(BaseHTTPRequestHandler):
@@ -59,10 +60,12 @@ class MockUp(BaseHTTPRequestHandler):
         pass
 
 
-def post_json(url, payload, timeout=10):
+def post_json(url, payload, timeout=10, operator_token=OPERATOR_TOKEN):
     body = json.dumps(payload).encode()
-    req = urllib.request.Request(url, data=body,
-                                  headers={"content-type": "application/json"})
+    headers = {"content-type": "application/json"}
+    if operator_token:
+        headers["x-lesshell-operator-token"] = operator_token
+    req = urllib.request.Request(url, data=body, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.status, json.loads(resp.read() or b"{}")
@@ -70,8 +73,10 @@ def post_json(url, payload, timeout=10):
         return exc.code, json.loads(exc.read() or b"{}")
 
 
-def get_json(url, timeout=10):
-    with urllib.request.urlopen(url, timeout=timeout) as resp:
+def get_json(url, timeout=10, operator_token=OPERATOR_TOKEN):
+    headers = {"x-lesshell-operator-token": operator_token} if operator_token else {}
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.status, json.loads(resp.read() or b"{}")
 
 
@@ -84,7 +89,8 @@ class GatewayBase(unittest.TestCase):
         for patch in (
                 mock.patch.object(gateway_live, "AUDIT", self.audit),
                 mock.patch.object(gateway_live, "POLICY_AUDIT", self.policy_audit),
-                mock.patch.object(gateway_live, "DECLASS_LOG", self.decl)):
+                mock.patch.object(gateway_live, "DECLASS_LOG", self.decl),
+                mock.patch.object(gateway_live, "AUDIT_PASS_THROUGH_BODY", False)):
             patch.start()
             self.addCleanup(patch.stop)
         gateway_live.POLICY["mode"] = "mask-on"      # 档位复位：全局态不跨测试
@@ -122,6 +128,7 @@ class GatewayBase(unittest.TestCase):
         self.ui.table = self.table
         self.ui.m_backend = None
         self.ui.sessions = store
+        self.ui.operator_token = OPERATOR_TOKEN
         self.ui_url = "http://127.0.0.1:%d" % self.ui.server_address[1]
 
         for srv in (self.up, self.dgw, self.ui):
@@ -179,7 +186,19 @@ class TestPolicyModes(GatewayBase):
         self.assertIn(IP, sent["messages"][0]["content"])  # 字节原样（显式旁路）
         line = self.audit_lines()[-1]
         self.assertEqual(line["mode"], "pass-through")     # 照记不误
-        self.assertIn(IP, line["outgoing_body"])          # 直通留档含真值（设计使然）
+        self.assertNotIn("outgoing_body", line)            # 默认不落含真值正文
+        self.assertGreater(line["outgoing_bytes"], 0)
+        self.assertEqual(line["outgoing_sha256"], hashlib.sha256(
+            json.dumps(sent, ensure_ascii=False).encode()).hexdigest())
+
+    def test_pass_through_full_body_audit_is_opt_in(self):
+        code, _ = post_json(self.ui_url + "/api/policy", {"mode": "pass-through"})
+        self.assertEqual(code, 200)
+        with mock.patch.object(gateway_live, "AUDIT_PASS_THROUGH_BODY", True):
+            status, _ = self.chat("host is " + IP)
+        self.assertEqual(status, 200)
+        line = self.audit_lines()[-1]
+        self.assertIn(IP, line["outgoing_body"])
 
     def test_switch_back_to_mask_on(self):
         post_json(self.ui_url + "/api/policy", {"mode": "pass-through"})
@@ -246,6 +265,49 @@ class TestOperatorConsole(GatewayBase):
         self.assertEqual(self.dgw.server_address[0], "127.0.0.1")
         self.assertEqual(self.ui.server_address[0], "127.0.0.1")
 
+    def test_operator_api_requires_token(self):
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(self.ui_url + "/api/state", timeout=10)
+        self.assertEqual(caught.exception.code, 403)
+        self.assertEqual(json.loads(caught.exception.read())["error"],
+                         "operator_token_required")
+        caught.exception.close()
+
+    def test_operator_post_rejects_cross_origin(self):
+        body = json.dumps({"mode": "pass-through"}).encode()
+        req = urllib.request.Request(
+            self.ui_url + "/api/policy", data=body,
+            headers={"content-type": "application/json",
+                     "x-lesshell-operator-token": OPERATOR_TOKEN,
+                     "Origin": "https://evil.example"})
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(req, timeout=10)
+        self.assertEqual(caught.exception.code, 403)
+        self.assertEqual(json.loads(caught.exception.read())["error"], "origin_rejected")
+        caught.exception.close()
+        self.assertEqual(gateway_live.POLICY["mode"], "mask-on")
+
+    def test_operator_post_requires_json_content_type(self):
+        req = urllib.request.Request(
+            self.ui_url + "/api/policy", data=b'{"mode":"pass-through"}',
+            headers={"content-type": "text/plain",
+                     "x-lesshell-operator-token": OPERATOR_TOKEN})
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(req, timeout=10)
+        self.assertEqual(caught.exception.code, 415)
+        caught.exception.close()
+
+    def test_operator_api_rejects_foreign_host(self):
+        req = urllib.request.Request(
+            self.ui_url + "/api/state",
+            headers={"x-lesshell-operator-token": OPERATOR_TOKEN,
+                     "Host": "evil.example"})
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(req, timeout=10)
+        self.assertEqual(caught.exception.code, 403)
+        self.assertEqual(json.loads(caught.exception.read())["error"], "host_rejected")
+        caught.exception.close()
+
     def test_state_endpoint(self):
         code, st = get_json(self.ui_url + "/api/state")
         self.assertEqual(code, 200)
@@ -286,6 +348,8 @@ class TestOperatorConsole(GatewayBase):
         self.assertIn('id="view-operator"', page)
         self.assertIn("/api/render", page)
         self.assertIn("record_sha256", page)
+        self.assertIn(OPERATOR_TOKEN, page)
+        self.assertNotIn("__LESHELL_OPERATOR_TOKEN__", page)
 
     def test_audit_endpoint_lists_recent(self):
         self.chat("host is " + IP)

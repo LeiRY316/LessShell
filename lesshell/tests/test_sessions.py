@@ -173,6 +173,7 @@ class GatewaySessionBase(unittest.TestCase):
         self.ui.table = self.table
         self.ui.m_backend = None
         self.ui.sessions = self.store
+        self.ui.operator_token = "test-operator-token"
         self.ui_url = "http://127.0.0.1:%d" % self.ui.server_address[1]
 
         for srv in (self.up, self.dgw, self.ui):

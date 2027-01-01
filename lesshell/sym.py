@@ -13,6 +13,7 @@ import hmac
 import json
 import os
 import re
+import secrets
 import subprocess
 import threading
 
@@ -30,7 +31,35 @@ SYMBOL_SHAPE = re.compile(r"(?:ip|host|dom|email|user|cred|mac|url|path)_[a-z2-7
 PREFIXES = {}
 
 
-DEFAULT_SECRET = "lesshell-gateway-secret"  # 跨进程同表：两边不设 LESSHELL_SECRET 时共用
+def resolve_secret(runtime_dir: str | os.PathLike[str]) -> str:
+    """返回本 runtime 的共享密钥。
+
+    显式 ``LESSHELL_SECRET`` 优先；否则在 runtime 下创建/读取 0600 的
+    ``secret.key``。这样桌面网关与 MCP 不依赖公开常量也能跨进程共用符号表，
+    同时把默认密钥的权限收敛到当前用户。
+    """
+    explicit = os.environ.get("LESSHELL_SECRET")
+    if explicit:
+        return explicit
+    runtime = os.path.abspath(os.path.expanduser(os.fspath(runtime_dir)))
+    os.makedirs(runtime, mode=0o700, exist_ok=True)
+    path = os.path.join(runtime, "secret.key")
+    nofollow = getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | nofollow, 0o600)
+    except FileExistsError:
+        fd = os.open(path, os.O_RDONLY | nofollow)
+        with os.fdopen(fd, "r", encoding="utf-8") as fh:
+            secret = fh.read().strip()
+        if not secret:
+            raise RuntimeError("runtime secret file is empty")
+        os.chmod(path, 0o600)
+        return secret
+    secret = secrets.token_urlsafe(32)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write(secret + "\n")
+    os.chmod(path, 0o600)
+    return secret
 
 
 class SymbolRefused(Exception):
@@ -306,9 +335,11 @@ class SymbolTable:
                 blob = proc.stdout
             tmp = "%s.tmp.%d.%d" % (path, os.getpid(), threading.get_ident())
             try:
-                with open(tmp, "wb") as fh:
+                fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                with os.fdopen(fd, "wb") as fh:
+                    fd = None
                     fh.write(blob)
-                os.chmod(tmp, 0o600)  # 静态资产权限收紧（明文态也先锁）
+                os.chmod(tmp, 0o600)
                 os.replace(tmp, path)
             finally:
                 try:

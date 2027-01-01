@@ -53,10 +53,18 @@ lesshell gateway --runtime ./runtime
 
 ### 安装推理环境
 
+以下命令用于源码仓库直接运行本地 M；桌面安装后的环境请使用本文「桌面工作台」中的 `--with-m` 命令。
+
 ```bash
 python3 -m venv m/.venv
+# CPU：无需 CUDA
+m/.venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
+# 或 CUDA 12.8（按本机驱动选择对应索引）
+# m/.venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cu128
 m/.venv/bin/pip install -r m/requirements.txt
 ```
+
+本地 M 支持 CPU 与 CUDA；CPU 可用但推理更慢，建议显式提高 `--m-timeout` / `--m-batch-timeout`。模型约 556 MB（530 MiB），训练环境使用 CUDA；实际显存/内存需求取决于批次与滑窗长度。
 
 ### 下载 v11 权重
 
@@ -90,6 +98,8 @@ lesshell gateway --m-backend local --runtime ./runtime
 
 数据为项目自产合成数据，所有凭据均为虚构值。来源与准入级别记录在 `m/data/provenance/sources.json`，split 账本在 `m/data/splits/v11-train-candidate-ledger.json`。评测集、测试集和门禁数据不得加入训练集。
 
+当前 v11 的 `training_report.json` 只包含 validation 指标；blind 人工复核与 reserve 正式评测尚未形成发布结论，因此不应把 validation 数字当作完整独立验收结果。
+
 ## 桌面工作台
 
 ```bash
@@ -98,6 +108,23 @@ lesshell gateway --m-backend local --runtime ./runtime
 ```
 
 桌面壳默认不启动网关；确认配置后点击「启动网关」显式启用。模型设置保存在 `~/.config/lesshell-desktop/config.json`，只支持 `local` 和 `offline`，不提供云端 M 或自动回退。
+
+安装脚本默认只安装核心 CLI 与桌面壳，并把 M 运行时代码与模型配置暂存到 `~/.local/share/lesshell-desktop/m`。若需要桌面本地 M，显式选择 CPU 或 CUDA 12.8 推理依赖：
+
+```bash
+./deploy/lesshell-desktop/install.sh --with-m cpu
+# 或 CUDA 12.8：
+# ./deploy/lesshell-desktop/install.sh --with-m cuda128
+```
+
+然后下载权重到桌面实际读取的目录：
+
+```bash
+python3 "$HOME/.local/share/lesshell-desktop/m/scripts/download_model.py" \
+  --model-dir "$HOME/.local/share/lesshell-desktop/m/models/mdeberta-baseline-sgd-weighted-20261222-v11"
+```
+
+桌面启动器会自动设置 `LESSHELL_M_ROOT=~/.local/share/lesshell-desktop/m`，配置默认使用 `~/.local/share/lesshell-desktop/venv/bin/python`，无需手动设置 `LESSHELL_M_PYTHON`。Electron 仍是系统依赖，可用 `LESSHELL_ELECTRON_BIN` 指定；`LESSHELL_RUNTIME` 用于与 DSH 共享 runtime，未设置时使用 `~/.local/share/lesshell-desktop/runtime`。
 
 ## DSH 适配
 
@@ -110,7 +137,11 @@ export LESSHELL_PYTHON=/path/to/python3
 export LESSHELL_SECRET=/replace/with/local/secret
 ```
 
+`lesshell gateway` 与 `lesshell mcp` 都会读取 `LESSHELL_RUNTIME`；两者必须指向同一目录。`LESSHELL_SECRET` 是 DSH transport session 与跨进程符号表的显式共享密钥，生产环境必须设置。未设置时核心进程只会在各自 runtime 下生成 0600 的随机 `secret.key`，但 DSH session-client 仍要求显式密钥。
+
 收口 profile 使用 `transport` session 和 `read-only` 工具策略。桌面壳不会接管或停止由其他进程管理的网关。
+
+MCP 操作员通道（`lesshell mcp --console-port ...`）默认把随机 token 写入 `runtime/console_token.json`（`0600`）；调用 `/table`、`/edit`、`/sanitize` 时需携带 `X-Lesshell-Operator-Token`。也可用 `LESSHELL_CONSOLE_TOKEN` 或 `--console-token` 显式指定。
 
 ## 验证
 
@@ -129,8 +160,16 @@ PYTHONPATH=m/src python3 -m unittest discover -s m/tests
 - `exec` 使用纯 argv，不使用 `shell=True`。
 - 审计失败时成功观测失败关闭。
 - 本地 M 只返回坐标、类别和引用，不回传原文。
+- 操作员 HTTP 接口只绑回环，并要求随机 token；状态变更接口同时校验 `Host`、`Origin` 与 JSON `Content-Type`。
+- 未设置 `VAULT_PASS` 时 vault 以明文 JSON 保存（文件权限 `0600`）；静态加密依赖系统 `openssl`。审计、会话与 MCP 日志也统一收紧为 `0600`。
+- `pass-through` 默认只记录出网哈希、字节与模式，不保存完整请求体；确需完整留档时显式设置 `LESSHELL_AUDIT_PASS_THROUGH_BODY=1` 或 `--audit-pass-through-body`。
+- 出网白名单当前是策略与审计，不是 `netns`/`iptables` 级网络隔离；多用户或远程部署必须额外提供访问控制与传输层安全。
 - 不要提交 `runtime/`、`.env`、密钥、session 日志或模型权重。
+
+## 支持范围
+
+当前主要支持 **Linux + DSH**。核心包要求 Python >= 3.11；桌面壳面向 Linux 桌面，Electron 与 `lesshell` 可分别通过 `LESSHELL_ELECTRON_BIN`、`LESSHELL_BIN` 或 `PATH` 配置。macOS 与 Windows 尚未作为正式支持目标。
 
 ## 许可
 
-代码、合成训练数据与 v11 模型权重按 [Apache-2.0](LICENSE) 发布。
+代码、合成训练数据与 v11 模型权重按 [Apache-2.0](LICENSE) 发布。基础模型 `microsoft/mDeBERTa-v3-base` 的版权与许可说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，其上游许可继续适用。

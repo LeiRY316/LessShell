@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="lesshell-operator-token" content="__LESHELL_OPERATOR_TOKEN__">
 <title>Less Shell · 本地安全网关</title>
 <style>
 :root{--bg:#f3f6f8;--surface:#fff;--surface2:#f8fafb;--ink:#17262e;--muted:#687b84;--line:#e1e8eb;--teal:#0d8f87;--teal2:#086e69;--soft:#e7f5f3;--side:#111f26;--side2:#192d35;--sideink:#edf5f6;--sidemuted:#8fa6ae;--ok:#2f9968;--warn:#b77b16;--bad:#c6534c;--info:#356f9b;--shadow:0 10px 28px rgba(23,38,46,.06)}
@@ -114,6 +115,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 const $=id=>document.getElementById(id);
+const OPERATOR_TOKEN=document.querySelector('meta[name="lesshell-operator-token"]')?.content||'';
 const $$=(selector,root=document)=>Array.from(root.querySelectorAll(selector));
 const ICONS={
   grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
@@ -142,7 +144,7 @@ let projectSummary={projects:[]},sessionRows=[],searchTerm='',recordSearch='',en
 let recordMode='all',recordError='all',auditMode='all',auditSession='all',auditQuery='';
 let connected=false,refreshing=false,lastRefresh=null;
 
-async function api(path,opts){const r=await fetch(path,opts);const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||('HTTP '+r.status));return data;}
+async function api(path,opts){const headers=new Headers(opts?.headers||{});headers.set('x-lesshell-operator-token',OPERATOR_TOKEN);const r=await fetch(path,{...opts,headers});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||('HTTP '+r.status));return data;}
 function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function escAttr(v){return esc(v).replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function fmtBytes(n){n=Number(n)||0;if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';if(n<1073741824)return (n/1048576).toFixed(1)+' MB';return (n/1073741824).toFixed(2)+' GB';}
@@ -263,6 +265,7 @@ async function renderRecord(force=false){
   const seq=++renderSeq;
   $('detail-kicker').textContent=r.error?'请求被拒绝':protocolName(r);$('detail-title').textContent=r.error?'未进入上游':(r.path||'出网请求');$('detail-stale').hidden=true;
   if(r.error){currentHash='';$('copy-hash').disabled=true;$('record-hash').textContent='错误记录 · 无出网体';$('messages').innerHTML='<div class="error-card"><strong>'+esc(r.error)+'</strong><div>该请求没有进入上游。'+(r.path?'<code>'+esc(r.path)+'</code>':'')+'</div></div>';lastRenderedKey=key;return;}
+  if(!r.outgoing_body){currentHash=r.outgoing_sha256||'';$('copy-hash').disabled=!currentHash;$('record-hash').textContent=fmtDateTime(r.ts)+' · '+protocolName(r)+' · '+(currentHash?currentHash.slice(0,16):'无哈希');$('messages').innerHTML='<div class="empty"><div><div class="error-icon">◇</div>该记录未保留完整出网体。<br>pass-through 默认只记录哈希、字节与模式，避免明文真值落盘。</div></div>';lastRenderedKey=key;return;}
   try{
     const d=await api('/api/render',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({target:curCode,view:curView,text:r.outgoing_body||''})});
     if(seq!==renderSeq)return;

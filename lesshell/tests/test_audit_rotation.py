@@ -35,6 +35,7 @@ class TestAuditRotation(unittest.TestCase):
         audit_log.append(self.path, self.rec(1), max_bytes=4096, backup_count=2)
         audit_log.append(self.path, self.rec(2), max_bytes=4096, backup_count=2)
         self.assertEqual(audit_log.files(self.path, 2), [self.path])
+        self.assertEqual(os.stat(self.path).st_mode & 0o777, 0o600)
         self.assertEqual([r["seq"] for r in audit_log.read_records(self.path, 10, backup_count=2)],
                          [2, 1])
 

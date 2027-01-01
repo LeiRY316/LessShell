@@ -20,6 +20,7 @@ import re
 import time
 from dataclasses import dataclass
 
+import audit_log
 import pre_m
 import rules
 
@@ -379,13 +380,13 @@ def apply_admits(body, table, target, admits, residuals, facts, notes=None,
         # 闸门①：准入留痕（类 declassify 审计）
         if audit_dir:
             try:
-                with open(os.path.join(audit_dir, "l4_admission.jsonl"),
-                          "a", encoding="utf-8") as fh:
-                    fh.write(json.dumps({"ts": round(time.time(), 3),
-                                         "target": target, "kind": kind,
-                                         "confidence": confidence,
-                                         "value": value},
-                                        ensure_ascii=False) + "\n")
+                audit_log.append_private_jsonl(
+                    os.path.join(audit_dir, "l4_admission.jsonl"),
+                    {"ts": round(time.time(), 3),
+                     "target": target, "kind": kind,
+                     "confidence": confidence,
+                     "value_sha256": hashlib.sha256(
+                         value.encode("utf-8", "replace")).hexdigest()})
             except OSError:
                 pass
         granted += 1

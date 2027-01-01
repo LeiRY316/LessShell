@@ -5,7 +5,7 @@
     python3 verify.py --live     # 保留当前 env（档 A 活 M 形态；数字可能不同）
 
 公开仓库判据（仅合成夹具，不含 captured 真值样本）：
-  476 断言全绿 + 六条不变量全绿 + run_demo PASS +
+  至少 488 断言全绿 + 六条不变量全绿 + run_demo PASS +
   adv_check 51 case 26/1/23 误杀 0 + l0 四批问题数 2/1/2/27 +
   pre_m 压力 389 秘密 / 24 良性，泄漏 0、过掩 0 +
   tool_policy 压力 87 危险 / 19 良性，逃逸 0、过阻 0 +
@@ -22,7 +22,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
-EXPECTED_TESTS = 476
+EXPECTED_TESTS = 488
 EXPECTED_ADV = {"全漏": 26, "部分漏": 1, "防住": 23, "误杀": 0}
 EXPECTED_ADV_CASES = 51
 EXPECTED_L0 = {"real": 2, "kali": 1, "stress": 2, "adv": 27}
@@ -40,7 +40,9 @@ def env_for_run(live: bool):
                     "M_MODEL_PATH", "M_LOCAL_PYTHON", "M_LOCAL_WORKER",
                     "M_LOCAL_TIMEOUT", "M_LOCAL_STARTUP_TIMEOUT",
                     "M_LOCAL_MAX_LENGTH", "M_LOCAL_OVERLAP",
-                    "M_LOCAL_BATCH_TIMEOUT", "M_LOCAL_MAX_INPUT_BYTES"):
+                    "M_LOCAL_BATCH_TIMEOUT", "M_LOCAL_MAX_INPUT_BYTES",
+                    "LESSHELL_SECRET", "LESSHELL_RUNTIME", "LESSHELL_CONSOLE_TOKEN",
+                    "LESSHELL_AUDIT_PASS_THROUGH_BODY"):
             env.pop(key, None)
     return env
 
@@ -73,8 +75,8 @@ def main():
     code, out, err = run([PY, "-m", "unittest", "discover", "-s", "tests", "-t", "."], env)
     m = re.search(r"Ran (\d+) tests?", err)
     tests = int(m.group(1)) if m else -1
-    check("unit tests", code == 0 and tests == EXPECTED_TESTS and "\nOK" in err,
-          "Ran %d / expected %d" % (tests, EXPECTED_TESTS))
+    check("unit tests", code == 0 and tests >= EXPECTED_TESTS and "\nOK" in err,
+          "Ran %d / minimum %d" % (tests, EXPECTED_TESTS))
 
     # ② 六条不变量（编目过滤运行）
     code, out, err = run([PY, "run_invariants.py"], env)

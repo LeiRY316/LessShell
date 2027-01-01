@@ -14,6 +14,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 
+import audit_log
 import errors
 import m_backend as m_be
 import pipeline
@@ -504,8 +505,7 @@ class Kernel:
             "facts": len(obs.facts),
         }
         self.audit.append(record)
-        with open(self.audit_path, "a", encoding="utf-8") as fh:
-            fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+        audit_log.append_private_jsonl(self.audit_path, record)
 
     # ---------- 操作员视图：显式解引用，留痕 ----------
     def declassify(self, text: str, target: str):
@@ -520,10 +520,9 @@ class Kernel:
             used.append(symbol)
         if used:
             try:
-                with open(os.path.join(self.runtime_dir, "declassify.log"),
-                          "a", encoding="utf-8") as fh:
-                    fh.write(json.dumps({"target": target, "symbols": used},
-                                        ensure_ascii=False) + "\n")
+                audit_log.append_private_jsonl(
+                    os.path.join(self.runtime_dir, "declassify.log"),
+                    {"target": target, "symbols": used})
             except OSError:
                 # 解引用必须留痕：留不下痕就不解引用（fail-closed）
                 return text

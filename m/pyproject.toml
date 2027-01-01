@@ -4,19 +4,23 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "m-local"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local natural-language sensitive-value discovery layer M"
 license = "Apache-2.0"
 requires-python = ">=3.11"
 dependencies = [
   "torch",
-  "transformers",
-  "datasets",
-  "accelerate",
+  "transformers>=5.0",
+  "datasets>=3.0",
+  "accelerate>=1.0",
+  "evaluate>=0.4",
+  "seqeval>=1.2",
   "scikit-learn",
-  "sentencepiece",
-  "protobuf",
-  "tiktoken"
+  "sentencepiece>=0.2",
+  "safetensors>=0.4",
+  "huggingface_hub>=1.0",
+  "protobuf>=5.0",
+  "tiktoken>=0.7"
 ]
 
 [tool.setuptools.packages.find]

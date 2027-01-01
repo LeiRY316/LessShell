@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """端到端演示：host -> A -> B -> A -> host 的一次完整 loop。
 
-跑：python3 demo/run_demo.py
+跑：python3 lesshell/run_demo.py
 """
 from __future__ import annotations
 
-import json
 import os
 import sys
 
@@ -13,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 os.environ["PATH"] = os.path.join(HERE, "fake_target") + os.pathsep + os.environ.get("PATH", "")
 
+import audit_log  # noqa: E402
 import gateway  # noqa: E402
 import kernel  # noqa: E402
 import sym  # noqa: E402
@@ -46,7 +46,8 @@ def title(text):
 
 def main():
     runtime = os.path.join(HERE, "runtime")
-    os.makedirs(runtime, exist_ok=True)
+    os.makedirs(runtime, mode=0o700, exist_ok=True)
+    os.chmod(runtime, 0o700)
     for name in ("audit.jsonl", "gateway_audit.jsonl", "declassify.log", "b_transcript.log"):
         path = os.path.join(runtime, name)
         if os.path.exists(path):
@@ -98,15 +99,13 @@ def main():
     lines.append("- 受影响账号：" + ", ".join(table.allocate(TARGET, "email", e) for e in REAL_EMAILS))
     report = "\n".join(lines) + "\n"
     report_path = os.path.join(runtime, "report.md")
-    with open(report_path, "w", encoding="utf-8") as fh:
-        fh.write(report)
+    audit_log.write_private_text(report_path, report)
     print(report)
     check("B 的报告", report)
 
     title("4. 操作员要看真值：显式解引用，留痕")
     operator = core.declassify(report, TARGET)
-    with open(os.path.join(runtime, "report.operator.md"), "w", encoding="utf-8") as fh:
-        fh.write(operator)
+    audit_log.write_private_text(os.path.join(runtime, "report.operator.md"), operator)
     print(operator)
     with open(os.path.join(runtime, "declassify.log"), encoding="utf-8") as fh:
         print("[declassify.log] " + fh.read().strip())
@@ -129,13 +128,12 @@ def main():
     print("B 看到  : " + masked[0]["content"])
     print("注意    : 同一条 host 在两个通道上是同一个符号（" + entry + "），B 能对上号")
     check("网关出站", masked[0]["content"])
-    with open(os.path.join(runtime, "gateway_audit.jsonl"), "a", encoding="utf-8") as fh:
-        fh.write(json.dumps({"facts": len(facts), "symbols": [f["symbol"] for f in facts]},
-                            ensure_ascii=False) + "\n")
+    audit_log.append_private_jsonl(os.path.join(runtime, "gateway_audit.jsonl"), {
+        "facts": len(facts), "symbols": [f["symbol"] for f in facts]})
 
     title("7. 结算：真值到达 B 的字节数")
-    with open(os.path.join(runtime, "b_transcript.log"), "w", encoding="utf-8") as fh:
-        fh.write("\n---\n".join(transcript))
+    audit_log.write_private_text(os.path.join(runtime, "b_transcript.log"),
+                                 "\n---\n".join(transcript))
     scanned = [
         ("B 的 transcript", os.path.join(runtime, "b_transcript.log")),
         ("B 的报告", report_path),
@@ -143,7 +141,8 @@ def main():
         ("网关审计", os.path.join(runtime, "gateway_audit.jsonl")),
     ]
     for label, path in scanned:
-        body = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as fh:
+            body = fh.read()
         hits = [v for v in TRUTH if v in body]
         known = [h for h in hits if label == "B 的 transcript" and h == REAL_PASSWORD]
         hard = [h for h in hits if h not in known]
@@ -152,6 +151,7 @@ def main():
         if hard:
             failures.append(label + " 泄漏 " + str(hard))
     print("符号总数 " + str(len(table.records())) + "，审计行 " + str(len(core.audit)))
+    table.save()
     print("（vault.json 里有真值，它是 A 的资产，故意留在这里）")
 
     title("结论")

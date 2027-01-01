@@ -22,7 +22,7 @@ class TestCli(unittest.TestCase):
         with contextlib.redirect_stdout(buf):
             code = cli.main(["version"])
         self.assertEqual(code, 0)
-        self.assertIn("lesshell", buf.getvalue())
+        self.assertIn("lesshell 0.2.0", buf.getvalue())
 
     def test_no_command_is_usage_error(self):
         with self.assertRaises(SystemExit) as ctx:
@@ -37,7 +37,7 @@ class TestCli(unittest.TestCase):
                 cli.main(["gateway", "--help"])
         self.assertEqual(ctx.exception.code, 0)
         for word in ("--port", "--ui-port", "--runtime", "--m-offline",
-                     "--audit-max-bytes", "--audit-backups"):
+                     "--audit-max-bytes", "--audit-backups", "--audit-pass-through-body"):
             self.assertIn(word, buf.getvalue())
 
     def test_gateway_m_offline_passes_offline_backend(self):

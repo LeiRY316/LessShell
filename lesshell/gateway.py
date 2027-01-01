@@ -8,6 +8,7 @@ import json
 import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
+import audit_log
 import rules
 
 AUDIT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "runtime", "gateway_audit.jsonl")
@@ -52,9 +53,9 @@ def serve(gateway: Gateway, port=8788):
             length = int(self.headers.get("Content-Length", "0"))
             payload = json.loads(self.rfile.read(length) or b"{}")
             messages, facts = gateway.mask_messages(payload.get("messages", []))
-            with open(AUDIT, "a", encoding="utf-8") as fh:
-                fh.write(json.dumps({"path": self.path, "facts": len(facts),
-                                     "symbols": [f["symbol"] for f in facts]}, ensure_ascii=False) + "\n")
+            audit_log.append_private_jsonl(AUDIT, {
+                "path": self.path, "facts": len(facts),
+                "symbols": [f["symbol"] for f in facts]})
             body = json.dumps(stub_provider(messages), ensure_ascii=False).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")

@@ -57,6 +57,16 @@ class TestDshClosureAssets(unittest.TestCase):
         self.assertIn("--session-mode", text)
         self.assertIn("transport", text)
 
+    def test_step5_overlay_uses_locked_session_client(self):
+        path = os.path.join(REPO, "deploy", "hosts", "dsh", "step5-gateway.patch.yml")
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        for token in ("lesshell-session-client", "--profile", "read-only",
+                      "--session-mode", "transport", "LESSHELL_SECRET"):
+            self.assertIn(token, text)
+        self.assertIn("- id: mcp-lesshell\n  disabled: true", text)
+        self.assertNotIn("lesshell-gateway-secret", text)
+
     def test_latest_tool_request_skips_title_request(self):
         requests = [
             {"messages": [{"role": "user", "content": "title"}], "model": "glm"},

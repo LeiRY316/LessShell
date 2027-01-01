@@ -260,7 +260,7 @@ def start_gateway(runtime, port, ui_port, env):
         start_new_session=True)
     log.close()
     try:
-        wait_url("http://127.0.0.1:%d/api/state" % ui_port)
+        wait_url("http://127.0.0.1:%d/" % ui_port)
     except Exception:
         stop_gateway(proc)
         with open(log_path, encoding="utf-8", errors="replace") as fh:

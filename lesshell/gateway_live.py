@@ -7,23 +7,27 @@ E26：M/L4 请求级批处理——每请求 ≤1 次 propose + ≤1 次 admit�
 E9 产品壳增量：
 - 三态策略：mask-on（默认，四层管线+复核闸常开）/ pass-through（显式旁路）。
   没有「无痕旁路」——切换事件进 runtime/policy_audit.jsonl，
-  直通期间出网体照记 runtime/gateway_live_audit.jsonl（mode 字段区分）。
+  直通期间默认只记录哈希/字节/模式；显式开启 LESSHELL_AUDIT_PASS_THROUGH_BODY=1
+  才把完整出网体写入 runtime/gateway_live_audit.jsonl。
 - 操作员 UI（127.0.0.1:GW_UI_PORT，默认 8800）：档位 / 状态灯 / 符号表 /
-  declassify 留痕 / 流量审计面板。只绑回环——B 永远碰不到这里。
+  declassify 留痕 / 流量审计面板。只绑回环并要求随机 operator token；B 永远碰不到这里。
 - declassify 与 kernel 同一条纪律：留不下痕就不解引用。
 """
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import os
 import re
+import secrets
 import subprocess
 import sys
 import threading
 import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit
 
 import m_backend
 import pipeline
@@ -44,11 +48,13 @@ DECLASS_LOG = os.path.join(AUDIT_DIR, "runtime", "declassify.log")
 UI_PAGE = os.path.join(AUDIT_DIR, "gateway_ui.html")
 
 # E28：主审计有界轮转。策略/解引用日志仍保持原样；主审计的 pass-through
-# 含真值例外不变，轮转只改变存储边界，不改变内容语义。
+# 默认只留元数据，显式开启完整正文时才记录含真值出网体。轮转只改变存储边界。
 AUDIT_MAX_BYTES = int(os.environ.get(
     "LESSHELL_AUDIT_MAX_BYTES", str(audit_log.DEFAULT_MAX_BYTES)))
 AUDIT_BACKUPS = int(os.environ.get(
     "LESSHELL_AUDIT_BACKUPS", str(audit_log.DEFAULT_BACKUPS)))
+# pass-through 默认只留哈希/字节/模式，不把含真值的完整请求体落盘。
+AUDIT_PASS_THROUGH_BODY = os.environ.get("LESSHELL_AUDIT_PASS_THROUGH_BODY", "0") == "1"
 if AUDIT_MAX_BYTES <= 0 or AUDIT_BACKUPS < 1:
     raise ValueError("audit limits must be positive")
 
@@ -201,19 +207,15 @@ def set_policy(mode: str, actor: str = "operator") -> str:
     _append(POLICY_AUDIT, {"ts": round(time.time(), 3), "event": "policy",
                            "from": old, "to": mode, "actor": actor})
     try:
-        tmp = _policy_path() + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as fh:
-            json.dump({"mode": mode, "updated": round(time.time(), 3)}, fh)
-        os.replace(tmp, _policy_path())
+        audit_log.write_private_json(_policy_path(), {
+            "mode": mode, "updated": round(time.time(), 3)})
     except OSError:
         pass
     return mode
 
 
 def _append(path, record):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "a", encoding="utf-8") as fh:
-        fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+    audit_log.append_private_jsonl(path, record)
 
 
 def audit_write(record):
@@ -552,7 +554,8 @@ class Handler(BaseHTTPRequestHandler):
             "upstream_url": up["base_url"],
             "outgoing_sha256": hashlib.sha256(body).hexdigest(),
             "outgoing_bytes": len(body),
-            "outgoing_body": body.decode("utf-8", "replace"),  # ① 判据：出网体全量留存
+            **({"outgoing_body": body.decode("utf-8", "replace")}
+               if mode != "pass-through" or AUDIT_PASS_THROUGH_BODY else {}),
             "stream": bool(masked.get("stream")),
             "mask_ms": mask_ms,   # E26：脱敏耗时 + M 调用数进审计（生产判据留痕）
             "gate_recovered": m_stats.get("gate_recovered", 0),
@@ -619,16 +622,73 @@ class UIHandler(BaseHTTPRequestHandler):
 
     protocol_version = "HTTP/1.1"
 
+    def _host_ok(self) -> bool:
+        host = self.headers.get("Host", "")
+        try:
+            parsed = urlsplit("//" + host)
+            port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        except ValueError:
+            return False
+        return (parsed.hostname in {"127.0.0.1", "localhost", "::1"}
+                and port == self.server.server_address[1])
+
+    def _token_ok(self) -> bool:
+        expected = getattr(self.server, "operator_token", "")
+        supplied = self.headers.get("X-Lesshell-Operator-Token", "")
+        return bool(expected and supplied and hmac.compare_digest(expected, supplied))
+
+    def _json_content_type_ok(self) -> bool:
+        content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+        return content_type == "application/json"
+
+    def _origin_ok(self) -> bool:
+        origin = self.headers.get("Origin")
+        if not origin:
+            return True
+        try:
+            parsed = urlsplit(origin)
+            request_host = urlsplit("//" + self.headers.get("Host", "")).hostname
+            port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        except ValueError:
+            return False
+        return (parsed.scheme == "http"
+                and parsed.hostname == request_host
+                and parsed.hostname in {"127.0.0.1", "localhost", "::1"}
+                and port == self.server.server_address[1])
+
+    def _reject(self, status: int, error: str) -> None:
+        self._json(status, {"error": error})
+
+    def _authorize_api(self) -> bool:
+        if not self._host_ok():
+            self._reject(403, "host_rejected")
+            return False
+        if not self._token_ok():
+            self._reject(403, "operator_token_required")
+            return False
+        if self.command == "POST":
+            if not self._json_content_type_ok():
+                self._reject(415, "json_required")
+                return False
+            if not self._origin_ok():
+                self._reject(403, "origin_rejected")
+                return False
+        return True
+
     def _json(self, code, payload):
         data = json.dumps(payload, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(data)
 
     def do_GET(self):
         path = self.path.split("?")[0]
+        if not self._host_ok():
+            self._reject(403, "host_rejected")
+            return
         if path == "/":
             try:
                 with open(UI_PAGE, "rb") as fh:
@@ -636,11 +696,22 @@ class UIHandler(BaseHTTPRequestHandler):
             except OSError:
                 self._json(500, {"error": "ui_page_missing"})
                 return
+            token = getattr(self.server, "operator_token", "")
+            page = page.replace(b"__LESHELL_OPERATOR_TOKEN__", token.encode("utf-8"))
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(page)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Content-Security-Policy",
+                             "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+                             "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+                             "connect-src 'self'; object-src 'none'; base-uri 'none'")
             self.end_headers()
             self.wfile.write(page)
+            return
+        if path.startswith("/api/") and not self._authorize_api():
             return
         if path == "/api/state":
             backend = self.server.m_backend
@@ -707,6 +778,8 @@ class UIHandler(BaseHTTPRequestHandler):
         self._json(404, {"error": "not found"})
 
     def do_POST(self):
+        if not self._authorize_api():
+            return
         length = int(self.headers.get("Content-Length", "0"))
         try:
             payload = json.loads(self.rfile.read(length) or b"{}")
@@ -829,8 +902,9 @@ class UIHandler(BaseHTTPRequestHandler):
     def _audit_writable():
         try:
             os.makedirs(os.path.dirname(AUDIT), exist_ok=True)
-            with open(AUDIT, "a", encoding="utf-8"):
-                pass
+            fd = os.open(AUDIT, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+            os.fchmod(fd, 0o600)
+            os.close(fd)
             return True
         except OSError:
             return False
@@ -840,13 +914,16 @@ class UIHandler(BaseHTTPRequestHandler):
 
 
 def serve(table, port=8799, ui_port=None, target="chat", backend=None,
-          audit_max_bytes=None, audit_backups=None):
+          audit_max_bytes=None, audit_backups=None,
+          audit_pass_through_body=None):
     """数据面（宿主 base_url 指向）+ 操作员面（回环 UI）。两台只绑 127.0.0.1。"""
-    global AUDIT_MAX_BYTES, AUDIT_BACKUPS
+    global AUDIT_MAX_BYTES, AUDIT_BACKUPS, AUDIT_PASS_THROUGH_BODY
     if audit_max_bytes is not None:
         AUDIT_MAX_BYTES = int(audit_max_bytes)
     if audit_backups is not None:
         AUDIT_BACKUPS = int(audit_backups)
+    if audit_pass_through_body is not None:
+        AUDIT_PASS_THROUGH_BODY = bool(audit_pass_through_body)
     if AUDIT_MAX_BYTES <= 0 or AUDIT_BACKUPS < 1:
         raise ValueError("audit limits must be positive")
     import threading
@@ -883,6 +960,7 @@ def serve(table, port=8799, ui_port=None, target="chat", backend=None,
         ui.table = table
         ui.m_backend = backend
         ui.sessions = session_store
+        ui.operator_token = secrets.token_urlsafe(32)
         threading.Thread(target=ui.serve_forever, daemon=True).start()
         print("operator console   on http://127.0.0.1:%d" % ui_port)
 
@@ -890,5 +968,7 @@ def serve(table, port=8799, ui_port=None, target="chat", backend=None,
 
 
 if __name__ == "__main__":
-    t = sym.SymbolTable(os.environ.get("LESSHELL_SECRET") or sym.DEFAULT_SECRET)
+    runtime = os.path.join(AUDIT_DIR, "runtime")
+    os.makedirs(runtime, mode=0o700, exist_ok=True)
+    t = sym.SymbolTable(sym.resolve_secret(runtime), os.path.join(runtime, "vault.json"))
     serve(t, ui_port=int(os.environ.get("GW_UI_PORT", "8800")))

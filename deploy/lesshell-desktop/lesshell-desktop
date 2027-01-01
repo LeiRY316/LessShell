@@ -1,9 +1,42 @@
 #!/bin/sh
-# lessshell-desktop 壳垫片（架构同 dsh-desktop-electron：系统 electron43 + wayland）
-# GPU 沙箱参数抄 DSH 桌面端实测值（本机 NVIDIA 下不开会 FATAL 1002）
-export ELECTRON_OZONE_PLATFORM_HINT="${ELECTRON_OZONE_PLATFORM_HINT:-wayland}"
+# lesshell-desktop 壳垫片：优先使用显式配置或 PATH 中的 Electron。
+set -eu
+
+APP_DIR="$HOME/.local/opt/lesshell-desktop"
 DATA="$HOME/.local/share/lesshell-desktop"
 mkdir -p "$DATA"
-exec /usr/bin/electron43 "$HOME/.local/opt/lesshell-desktop" \
-  --ozone-platform=wayland --disable-gpu-sandbox --disable-dev-shm-usage "$@" \
-  >>"$DATA/shell.log" 2>&1
+
+ELECTRON_BIN="${LESSHELL_ELECTRON_BIN:-}"
+if [ -n "$ELECTRON_BIN" ]; then
+  resolved="$(command -v "$ELECTRON_BIN" 2>/dev/null || true)"
+  [ -z "$resolved" ] || ELECTRON_BIN="$resolved"
+else
+  for candidate in electron43 electron /usr/bin/electron43 /usr/bin/electron; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+      ELECTRON_BIN="$(command -v "$candidate")"
+      break
+    fi
+  done
+fi
+if [ -z "$ELECTRON_BIN" ] || [ ! -x "$ELECTRON_BIN" ]; then
+  echo "找不到 Electron。请安装 electron/electron43，或设置 LESSHELL_ELECTRON_BIN。" >&2
+  exit 1
+fi
+
+if [ -x "$DATA/venv/bin/lesshell" ]; then
+  export LESSHELL_BIN="${LESSHELL_BIN:-$DATA/venv/bin/lesshell}"
+fi
+if [ -d "$DATA/m" ]; then
+  export LESSHELL_M_ROOT="${LESSHELL_M_ROOT:-$DATA/m}"
+fi
+
+set -- "$APP_DIR" "$@"
+if [ "${ELECTRON_OZONE_PLATFORM_HINT:-auto}" = "wayland" ]; then
+  set -- --ozone-platform=wayland "$@"
+fi
+if [ "${LESSHELL_DISABLE_GPU_SANDBOX:-0}" = "1" ]; then
+  set -- --disable-gpu-sandbox "$@"
+fi
+set -- --disable-dev-shm-usage "$@"
+
+exec "$ELECTRON_BIN" "$@" >>"$DATA/shell.log" 2>&1

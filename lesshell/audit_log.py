@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 import threading
 from collections import deque
 
@@ -48,6 +49,72 @@ def _validate(max_bytes: int, backup_count: int) -> None:
         raise ValueError("backup_count must be at least 1")
 
 
+def append_private_jsonl(path: str, record: dict) -> None:
+    """追加一条 JSONL，并确保文件权限为 0600（含已存在的旧文件）。"""
+    line = json.dumps(record, ensure_ascii=False) + "\n"
+    directory = os.path.dirname(os.path.abspath(path))
+    with _lock_for(path):
+        os.makedirs(directory, exist_ok=True)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+        try:
+            os.fchmod(fd, 0o600)
+            with os.fdopen(fd, "a", encoding="utf-8", newline="\n") as fh:
+                fd = None
+                fh.write(line)
+        finally:
+            if fd is not None:
+                os.close(fd)
+
+
+def write_private_json(path: str, payload: dict) -> None:
+    """原子写入 JSON，目标与临时文件均保持 0600。"""
+    directory = os.path.dirname(os.path.abspath(path))
+    with _lock_for(path):
+        os.makedirs(directory, exist_ok=True)
+        fd, temporary = tempfile.mkstemp(prefix=".lesshell-", suffix=".tmp", dir=directory)
+        try:
+            os.fchmod(fd, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                fd = None
+                json.dump(payload, fh, ensure_ascii=False, indent=2)
+                fh.write("\n")
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(temporary, path)
+            os.chmod(path, 0o600)
+        finally:
+            if fd is not None:
+                os.close(fd)
+            try:
+                os.unlink(temporary)
+            except FileNotFoundError:
+                pass
+
+
+def write_private_text(path: str, text: str) -> None:
+    """原子写入文本，目标权限为 0600。"""
+    directory = os.path.dirname(os.path.abspath(path))
+    with _lock_for(path):
+        os.makedirs(directory, exist_ok=True)
+        fd, temporary = tempfile.mkstemp(prefix=".lesshell-", suffix=".tmp", dir=directory)
+        try:
+            os.fchmod(fd, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                fd = None
+                fh.write(text)
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(temporary, path)
+            os.chmod(path, 0o600)
+        finally:
+            if fd is not None:
+                os.close(fd)
+            try:
+                os.unlink(temporary)
+            except FileNotFoundError:
+                pass
+
+
 def _rotate(path: str, backup_count: int) -> None:
     oldest = _rotated_path(path, backup_count)
     try:
@@ -73,8 +140,15 @@ def append(path: str, record: dict, max_bytes: int = DEFAULT_MAX_BYTES,
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         if os.path.exists(path) and os.path.getsize(path) + size > int(max_bytes):
             _rotate(path, int(backup_count))
-        with open(path, "a", encoding="utf-8", newline="\n") as fh:
-            fh.write(line)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+        try:
+            os.fchmod(fd, 0o600)
+            with os.fdopen(fd, "a", encoding="utf-8", newline="\n") as fh:
+                fd = None
+                fh.write(line)
+        finally:
+            if fd is not None:
+                os.close(fd)
 
 
 def files(path: str, backup_count: int = DEFAULT_BACKUPS) -> list[str]:

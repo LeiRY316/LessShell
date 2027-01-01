@@ -112,5 +112,6 @@
           - --session-mode
           - transport
         env:
-          LESSHELL_SECRET: !!js process.env.LESSHELL_SECRET || 'lesshell-gateway-secret'
+          # 必须与网关使用同一个显式密钥；缺失时 session-client 启动即失败。
+          LESSHELL_SECRET: !!js process.env.LESSHELL_SECRET
         toolCallTimeoutMs: 200000

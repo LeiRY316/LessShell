@@ -56,6 +56,7 @@ function validLocalConfig(t) {
   const modelPath = path.join(dir, 'model');
   const pythonPath = path.join(dir, 'python');
   fs.mkdirSync(modelPath);
+  fs.writeFileSync(path.join(modelPath, 'model.safetensors'), 'fixture');
   fs.writeFileSync(pythonPath, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
   return withValues(defaultConfig(), {
     backend: 'local',
@@ -228,6 +229,13 @@ test('installer is valid shell and copies all runtime assets', () => {
   for (const name of ['main.js', 'package.json', 'config.cjs', 'preload.cjs']) {
     assert.ok(installer.includes(name), `installer does not copy ${name}`);
   }
+  assert.match(installer, /python3 -m venv/);
+  assert.match(installer, /install --no-deps/);
+  assert.match(installer, /m\/src/);
+  assert.match(installer, /m\/scripts/);
+  assert.match(installer, /--with-m/);
+  assert.match(installer, /cu128/);
+  assert.match(installer, /m\/requirements\.txt/);
   const pages = settingsPages();
   assert.ok(pages.length > 0, 'missing settings page');
   assert.ok(pages.some((page) => installer.includes(path.basename(page))));
@@ -240,6 +248,15 @@ test('installer is valid shell and copies all runtime assets', () => {
       assert.ok(installer.includes(asset), `installer does not copy ${asset}`);
     }
   }
+});
+
+test('installer help documents optional M dependency modes', () => {
+  const result = spawnSync('/bin/sh', [path.join(DESKTOP, 'install.sh'), '--help'], {
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /--with-m cpu/);
+  assert.match(result.stdout, /--with-m cuda128/);
 });
 
 test('package remains a private Electron app with a semantic version', () => {
@@ -255,6 +272,41 @@ test('main window isolates renderer and denies external windows', () => {
   assert.match(source, /nodeIntegration\s*:\s*false/);
   assert.match(source, /setWindowOpenHandler/);
   assert.match(source, /action\s*:\s*['"]deny['"]/);
+});
+
+test('desktop gateway uses an explicit shared runtime and current source layout', () => {
+  const source = fs.readFileSync(path.join(DESKTOP, 'main.js'), 'utf8');
+  const config = fs.readFileSync(path.join(DESKTOP, 'config.cjs'), 'utf8');
+  assert.match(source, /["']lesshell["']\s*,\s*["']cli\.py["']/);
+  assert.doesNotMatch(source, /demo[/\\]cli\.py/);
+  assert.doesNotMatch(source, /Projects[/\\]LessShell/);
+  assert.doesNotMatch(config, /Projects[/\\]LessShell/);
+  assert.match(source, /args\.push\(["']--runtime["'],\s*runtimeDir\(\)\)/);
+  assert.match(source, /LESSHELL_RUNTIME/);
+});
+
+test('launcher discovers Electron and makes Wayland/GPU sandbox overrides explicit', () => {
+  const launcher = fs.readFileSync(path.join(DESKTOP, 'lesshell-desktop'), 'utf8');
+  assert.match(launcher, /LESSHELL_ELECTRON_BIN/);
+  assert.match(launcher, /ELECTRON_OZONE_PLATFORM_HINT/);
+  assert.match(launcher, /LESSHELL_DISABLE_GPU_SANDBOX/);
+  assert.doesNotMatch(launcher, /exec\s+\/usr\/bin\/electron43/);
+});
+
+test('launcher resolves a short electron name from PATH', t => {
+  const root = tempDir(t);
+  const bin = path.join(root, 'bin');
+  const home = path.join(root, 'home');
+  const marker = path.join(root, 'electron-ran');
+  fs.mkdirSync(bin);
+  fs.symlinkSync('/bin/mkdir', path.join(bin, 'mkdir'));
+  fs.writeFileSync(path.join(bin, 'electron'), '#!/bin/sh\nprintf ran > "$LESSHELL_TEST_MARKER"\n',
+    { mode: 0o755 });
+  const env = { ...process.env, HOME: home, PATH: bin, LESSHELL_TEST_MARKER: marker };
+  delete env.LESSHELL_ELECTRON_BIN;
+  const result = spawnSync('/bin/sh', [path.join(DESKTOP, 'lesshell-desktop')], { env, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr || String(result.error || 'launcher failed'));
+  assert.equal(fs.readFileSync(marker, 'utf8'), 'ran');
 });
 
 test('preload exposes a literal allowlist without filesystem or process access', () => {
