@@ -178,7 +178,7 @@ class HttpM(MBackend):
                 data = json.loads(resp.read().decode("utf-8", "replace"))
             content = data["choices"][0]["message"]["content"]
             return parser(content)
-        except Exception:
+        except Exception:  # noqa: BLE001 - 上游响应异常按解析失败处理，返回 None
             return None
 
     @classmethod

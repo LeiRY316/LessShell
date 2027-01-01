@@ -502,7 +502,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 masked, violations, m_stats = mask_payload(
                     payload, self.server.table, target, self.server.m_backend)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 # 输入侧脱敏失败 = 无法保证唯一出口：拒绝出网，不带异常文本
                 self._plain(500, b'{"error":"sanitize_failed"}')
                 return

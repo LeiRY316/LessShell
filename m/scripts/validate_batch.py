@@ -229,7 +229,7 @@ def validate_batch(
             for line_no, (raw, final) in enumerate(zip(raw_records, records), 1):
                 try:
                     compiled = compiler.compile_record(raw)
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 - 单条编译失败记错误并继续
                     error("ANNOTATION_COMPILE", str(exc), line_no)
                     continue
                 if compiled != final:

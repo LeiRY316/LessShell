@@ -364,7 +364,7 @@ class Server:
             self._audit_call(target, args)
             try:
                 obs = self.core.run(target, command, timeout=self.exec_timeout)
-            except Exception as exc:  # 兜底：kernel 已保证不抛，这里仍不许带异常文本出域
+            except Exception as exc:  # noqa: BLE001 - 兜底：kernel 已保证不抛，这里仍不许带异常文本出域
                 text = json.dumps({"error": "kernel_error",
                                    "type": type(exc).__name__[:40]},
                                   ensure_ascii=False)

@@ -261,7 +261,7 @@ def start_gateway(runtime, port, ui_port, env):
     log.close()
     try:
         wait_url("http://127.0.0.1:%d/" % ui_port)
-    except Exception:
+    except Exception:  # noqa: BLE001 - 演示脚本清理兜底：启动失败也要停掉网关
         stop_gateway(proc)
         with open(log_path, encoding="utf-8", errors="replace") as fh:
             tail = fh.read()[-2000:]

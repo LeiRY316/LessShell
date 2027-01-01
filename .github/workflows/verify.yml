@@ -18,6 +18,18 @@ jobs:
       - name: Run core verification
         run: python3 lesshell/verify.py
 
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Ruff
+        run: |
+          python3 -m pip install --disable-pip-version-check ruff==0.14.9
+          ruff check .
+
   desktop:
     runs-on: ubuntu-latest
     steps:

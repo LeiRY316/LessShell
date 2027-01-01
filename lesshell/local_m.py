@@ -203,7 +203,7 @@ class LocalM:
     def __del__(self) -> None:
         try:
             self.close()
-        except Exception:
+        except Exception:  # noqa: BLE001 - __del__ 不能向外抛异常
             pass
 
     def _readline(self, timeout: float) -> dict[str, Any]:

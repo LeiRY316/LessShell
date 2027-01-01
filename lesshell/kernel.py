@@ -100,18 +100,18 @@ def own_box_facts():
         name = socket.gethostname()
         if name:
             facts.append(("host", name))
-    except Exception:
+    except Exception:  # noqa: BLE001 - 事实收集 best-effort，缺一项不算失败
         pass
     try:
         facts.append(("user", pwd.getpwuid(os.getuid()).pw_name))
-    except Exception:
+    except Exception:  # noqa: BLE001 - 事实收集 best-effort，缺一项不算失败
         pass
     for kind, argv in (("ip", ["ip", "-o", "addr", "show"]),
                        ("mac", ["ip", "-o", "link", "show"])):
         try:
             proc = subprocess.run(argv, capture_output=True, timeout=10)
             lines = proc.stdout.decode("utf-8", "replace").splitlines()
-        except Exception:
+        except Exception:  # noqa: BLE001 - 事实收集 best-effort，命令失败就跳过
             continue
         for line in lines:
             parts = line.split()
@@ -239,7 +239,7 @@ class Kernel:
 
         try:
             segments = split_pipes(command)
-        except Exception:
+        except Exception:  # noqa: BLE001 - 命令解析失败按 command_parse_error 拒绝
             return self._fail(n, "command_parse_error", target, tool,
                               notes, pinned, None, segment=0)
         if not segments:
@@ -303,7 +303,7 @@ class Kernel:
                               self._egress(egress_seen), segment=idx,
                               errno=exc.errno or 0,
                               reason=os.strerror(exc.errno) if exc.errno else "os error")
-        except Exception:
+        except Exception:  # noqa: BLE001
             # 翻译/形态判定里的意外失败：不许带原文出域
             return self._fail(n, "internal_error", target, tool, notes, pinned,
                               self._egress(egress_seen), stage="translate")
@@ -314,7 +314,7 @@ class Kernel:
             fmt, body, facts, m_notes, violations = pipeline.run_observation(
                 raw, self.table, target, self.m_backend, fmt_name=last_fmt_name,
                 audit_dir=self.runtime_dir)
-        except Exception:
+        except Exception:  # noqa: BLE001
             # 管线内部异常 = 无法保证脱敏 → 整条观测拒绝（fail-closed）
             return self._fail(n, "internal_error", target, tool, notes, pinned,
                               self._egress(egress_seen), stage="sanitize")
@@ -449,7 +449,7 @@ class Kernel:
             fields.setdefault("tool", tool_name)
         try:
             payload = errors.body(code, **fields)
-        except Exception:
+        except Exception:  # noqa: BLE001
             # 错误面自身的 bug 也不能让 run 抛出去
             code, payload = "internal_error", errors.body("internal_error",
                                                           stage="sanitize")
@@ -473,7 +473,7 @@ class Kernel:
         try:
             self._audit(target, obs, pinned, egress)
             return obs
-        except Exception:
+        except Exception:  # noqa: BLE001 - 审计写入失败时错误观测无真值，仍返回
             if obs.error:
                 obs.notes.append("audit: 写入失败（错误观测无真值，仍返回）")
                 return obs

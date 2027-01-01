@@ -179,7 +179,7 @@ def evaluate_pipeline(records: list[dict], backend) -> dict:
             seen.add(dedup_key)
             try:
                 value = table.resolve(target, symbol)
-            except Exception:
+            except Exception:  # noqa: BLE001 - 符号解析失败按未命中计，继续统计
                 continue
             record_masked += 1
             if layer == "m":
@@ -307,7 +307,7 @@ def git_revision() -> str:
         return subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=DEMO, text=True, timeout=5,
         ).strip()
-    except Exception:
+    except Exception:  # noqa: BLE001 - git 信息缺失时回退 unknown
         return "unknown"
 
 

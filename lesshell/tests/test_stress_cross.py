@@ -109,7 +109,7 @@ class SubprocessHammerTest(unittest.TestCase):
         while writer.poll() is None and time.time() < deadline:
             try:
                 reader.reload()
-            except Exception:
+            except Exception:  # noqa: BLE001 - 并发读取异常计数，测试断言其为 0
                 torn += 1          # 原子 replace 下不该发生；计下来断言为 0
                 time.sleep(0.002)
                 continue

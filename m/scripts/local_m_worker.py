@@ -286,7 +286,7 @@ def infer_texts(texts: list[str], tokenizer, model, device, labels, max_length: 
             short_spans = _run_model(
                 tokenizer, model, device, labels, short_texts, max_length, scheme, overlap
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - worker 批处理兜底：异常只回报类型名
             for index in short_indices:
                 results[index] = {"index": index, "status": "worker_error",
                                   "error_type": type(exc).__name__}
@@ -302,7 +302,7 @@ def infer_texts(texts: list[str], tokenizer, model, device, labels, max_length: 
             )
             spans = combine_reference_spans({"text": text}, model_spans)
             results[index] = {"index": index, **_validate_final(text, spans)}
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - 单条处理兜底：异常只回报类型名
             results[index] = {"index": index, "status": "worker_error",
                               "error_type": type(exc).__name__}
     return [result for result in results if result is not None]
@@ -334,7 +334,7 @@ def main() -> int:
     except FileNotFoundError:
         emit({"status": "model_missing", "error_type": "FileNotFoundError"})
         return 2
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - 模型加载失败兜底：异常只回报类型名
         emit({"status": "model_load_failed", "error_type": type(exc).__name__})
         return 2
 
@@ -371,7 +371,7 @@ def main() -> int:
                     args.overlap, args.max_input_bytes,
                 )
                 emit({"id": request_id, **result})
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - 请求处理兜底：异常只回报类型名
             emit({"id": request_id, "status": "worker_error",
                   "error_type": type(exc).__name__})
     return 0

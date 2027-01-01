@@ -28,3 +28,17 @@ lesshell = [
   "fixtures/*",
   "fixtures/*/*",
 ]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+exclude = ["build", "deploy", "m/models", ".alma", ".alma-snapshots"]
+
+[tool.ruff.lint]
+# 只作为「新增不退化」门禁：E9/F 兜住语法与未定义名等硬错误，BLE001 兜住
+# 新增的裸 except Exception。既有兜底逐条标注 noqa: BLE001 并保留原因注释，
+# 不批量重构语义。
+select = ["E9", "F", "BLE"]
+# 历史遗留的未用导入/变量（含 m_backend.MUnavailable 这类再导出）不在本次
+# 清理范围。
+ignore = ["F401", "F841"]

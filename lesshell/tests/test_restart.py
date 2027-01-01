@@ -54,7 +54,7 @@ class BatonRestartTest(unittest.TestCase):
                     headers={"x-lesshell-operator-token": self._operator_token()})
                 with urllib.request.urlopen(req, timeout=2) as r:
                     return json.load(r)
-            except Exception:
+            except Exception:  # noqa: BLE001 - 轮询等待重启期间连接未就绪
                 time.sleep(0.25)
         self.fail("gateway did not answer /api/state in %.0fs" % timeout)
 

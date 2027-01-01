@@ -486,7 +486,7 @@ def main(argv=None):
                                       "overlay_sha256": report["overlay_sha256"],
                                       "config_sha256": report["config_sha256"]}
             report["status"] = "pass"
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - 探针兜底：失败也要出结构化报告，异常文本已脱敏
             report["error"] = dsh_demo.redact_secrets(str(exc), env)
             if LAST_DSH_STDERR:
                 report["dsh_stderr_tail"] = dsh_demo.redact_secrets(
