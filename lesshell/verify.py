@@ -22,6 +22,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
+# 下界：新增测试不必改这里，但少于 488 条即视为回归。
 EXPECTED_TESTS = 488
 EXPECTED_ADV = {"全漏": 26, "部分漏": 1, "防住": 23, "误杀": 0}
 EXPECTED_ADV_CASES = 51
@@ -145,7 +146,7 @@ def main():
             print("  -", item)
         return 1
     print("验收通过：%d 断言 + 六条不变量 + demo + adv + l0 四批 + pre_m/tool_policy/resource_limits/audit_rotation 压力，数字全对。"
-          % EXPECTED_TESTS)
+          % tests)
     return 0
 
 
