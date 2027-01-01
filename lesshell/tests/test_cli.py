@@ -24,6 +24,19 @@ class TestCli(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("lesshell 0.2.0", buf.getvalue())
 
+    def test_version_is_single_source_and_desktop_aligned(self):
+        import json
+
+        import lesshell
+        import mcp_server
+
+        self.assertEqual(cli.VERSION, lesshell.__version__)
+        self.assertEqual(mcp_server.SERVER_INFO["version"], lesshell.__version__)
+        desktop = os.path.join(os.path.dirname(ROOT),
+                               "deploy", "lesshell-desktop", "package.json")
+        with open(desktop, encoding="utf-8") as fh:
+            self.assertEqual(json.load(fh)["version"], lesshell.__version__)
+
     def test_no_command_is_usage_error(self):
         with self.assertRaises(SystemExit) as ctx:
             with contextlib.redirect_stderr(io.StringIO()):

@@ -29,6 +29,11 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+_ROOT = os.path.dirname(HERE)
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+
+from lesshell import __version__  # noqa: E402
 
 import errors  # noqa: E402
 import audit_log  # noqa: E402
@@ -47,7 +52,7 @@ def _mask_text_shared(table, text, target):
     """用户发言净化：走同一套规则与同一张表——发言里的真值成符号，后续 exec 可直接用。"""
     return rules.mask_text(text, table, target)
 
-SERVER_INFO = {"name": "lessshell", "version": "0.2.0"}
+SERVER_INFO = {"name": "lessshell", "version": __version__}
 # （E30 复核二）SYMBOL_IN_DESC 已删：零调用点的死代码，且仍是 E30 前的 \b 模式
 # ——与主正则不一致只会误导后来人。
 

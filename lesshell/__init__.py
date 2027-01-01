@@ -11,6 +11,10 @@ Python API 不是 v0 承诺，别从外部 import lesshell.*。
 import os
 import sys
 
+# 版本号唯一来源：pyproject.toml 用 setuptools dynamic attr 读这里，
+# cli.py / mcp_server.py 也从这里读；deploy 的 package.json 由测试校验对齐。
+__version__ = "0.2.0"
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)

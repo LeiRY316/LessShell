@@ -12,7 +12,10 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "0.2.0"
+_ROOT = os.path.dirname(HERE)
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from lesshell import __version__ as VERSION  # noqa: E402
 
 GW_AUDIT_FILES = {"AUDIT": "gateway_live_audit.jsonl",
                   "POLICY_AUDIT": "policy_audit.jsonl",
